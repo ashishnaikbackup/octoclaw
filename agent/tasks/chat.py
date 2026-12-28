@@ -1,0 +1,83 @@
+import json
+import os
+
+from agent import brain, gh, gitops, ledger, llm
+from agent.config import today_ist
+
+SYSTEM = (
+    "You are OctoClaw, the owner's personal AI chief of staff, replying inside a GitHub issue. "
+    "Reply in markdown, under 180 words, concrete. You cannot browse the web from here. "
+    "Never invent facts, prices or links. Follow SOUL.md and USER.md."
+)
+
+
+def _event():
+    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+        return json.load(f)
+
+
+def run():
+    ev = _event()
+    issue = ev.get("issue") or {}
+    number = issue.get("number")
+    if not number:
+        print("no issue in event")
+        return
+
+    if "comment" in ev:
+        text = (ev["comment"].get("body") or "").strip()
+    else:
+        text = ((issue.get("title") or "") + "\n\n" + (issue.get("body") or "")).strip()
+
+    if not text:
+        return
+
+    gh.comment(number, handle(text))
+
+
+def handle(text):
+    if text.startswith("/rule "):
+        rule = text[len("/rule "):].strip()
+        brain.append("RULES.md", f"- {rule}")
+        gitops.commit(["brain/RULES.md"], "brain: rule added from chat")
+        return f"Added to `brain/RULES.md`:\n\n> {rule}"
+
+    if text.startswith("/remember "):
+        note = text[len("/remember "):].strip()
+        brain.append("MEMORY.md", f"- {today_ist()} — {note}")
+        gitops.commit(["brain/MEMORY.md"], "brain: memory added from chat")
+        return f"Remembered:\n\n> {note}"
+
+    if text.startswith("/income "):
+        rest = text[len("/income "):].strip()
+        parts = rest.split(None, 1)
+        try:
+            amount = float(parts[0].replace(",", "").replace("₹", ""))
+        except (ValueError, IndexError):
+            return "Usage: `/income 2500 gumroad ebook sale`"
+        source = parts[1] if len(parts) > 1 else "unspecified"
+        ledger.add(amount, source)
+        gitops.commit(["revenue/ledger.json"], f"revenue: +{amount:g} from {source}")
+        s = ledger.summary()
+        return (
+            f"Logged {ledger.money(amount)} from {source}.\n\n"
+            f"This month: **{ledger.money(s['this_month'])}** of {ledger.money(s['goal'])}."
+        )
+
+    if text.startswith("/goal "):
+        rest = text[len("/goal "):].strip()
+        try:
+            goal = float(rest.replace(",", "").replace("₹", ""))
+        except ValueError:
+            return "Usage: `/goal 20000`"
+        data = ledger.load()
+        data["goal_monthly"] = goal
+        ledger.save(data)
+        gitops.commit(["revenue/ledger.json"], f"revenue: goal set to {goal:g}")
+        return f"Monthly goal set to **{ledger.money(goal)}**."
+
+    prompt = f"Brain context:\n{brain.context()}\n\nThe owner wrote this in an issue:\n\n{text}\n\nReply."
+    try:
+        return llm.complete(SYSTEM, prompt, max_tokens=600).strip()
+    except Exception as exc:
+        return f"I could not reach the model just now ({exc}). Check the Actions log for this run."

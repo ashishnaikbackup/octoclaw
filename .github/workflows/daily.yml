@@ -1,0 +1,58 @@
+name: daily
+
+on:
+  schedule:
+    - cron: "30 2 * * *"        # 08:00 IST
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task to run
+        type: choice
+        default: all
+        options: [all, brief, content, leads, revenue, improve, weekly]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  models: read
+
+concurrency:
+  group: octoclaw-daily
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --quiet requests
+
+      - name: Run agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LEAD_KEYWORDS: ${{ vars.LEAD_KEYWORDS || 'freelance,contract,hiring,paid' }}
+          TASK: ${{ inputs.task || 'all' }}
+        run: python -m agent.main "$TASK"
+
+  publish:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    needs: agent
+    if: always()
+    uses: ./.github/workflows/publish.yml

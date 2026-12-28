@@ -1,0 +1,58 @@
+# OctoClaw
+
+**A personal AI agent that lives entirely in GitHub.** No laptop installs, no server, no VPS. GitHub Actions is the machine, GitHub Issues is the chat, this repo is the brain — and the whole thing runs on free tiers.
+
+A GitHub-native take on the OpenClaw "AI chief of staff" setup (Dr Rushindra Sinha's Ares guide): the same five ideas — memory, hands, schedule, learning from mistakes, owner keeps the final say — with zero software to install and a revenue engine attached.
+
+## What it does without being asked
+
+| When | What happens |
+|---|---|
+| Every day, 08:00 IST | Opens a **Morning brief** issue: money so far, open loops, today's one money move |
+| Every day | Drafts a content piece (article + 3 short posts + a LinkedIn post) into `content/drafts/` |
+| Every day | Scans Hacker News for fresh paid gigs matching your keywords and drafts a reply for each |
+| Every Sunday | Reads its own activity log and writes new rules into `brain/RULES.md` |
+| Every Sunday | Writes a revenue report from `revenue/ledger.json` |
+| Whenever you comment on an issue | Replies. That is your chat with the agent — from the GitHub mobile app |
+| On every push | Rebuilds the landing page on GitHub Pages from `site/` and `revenue/products/` |
+
+## Talk to it (Issues = the chat)
+
+Comment on any issue:
+
+- `What should I do about pricing?` — a real answer, using everything in `brain/`
+- `/rule Never pitch before 9am IST` — saved to `brain/RULES.md`, permanent
+- `/remember I shipped the kit on Gumroad` — saved to `brain/MEMORY.md`
+- `/income 499 gumroad starter kit` — logged in the ledger, totals updated
+- `/goal 20000` — sets this month's revenue target
+
+Open an issue labelled `task` and the title + body become a job.
+
+## The money part
+
+`revenue/PLAYBOOK.md` lists the free channels (digital products, services, affiliate, newsletter) with what the agent does and what only you can do. `revenue/products/` is the catalogue: each `.md` file with a small front-matter block becomes a product card on your GitHub Pages site.
+
+The loop: agent drafts → you approve → you list it → a sale lands → `/income 499 gumroad` → ledger and report update → next morning's brief knows.
+
+## How it is built
+
+```
+brain/      SOUL.md  USER.md  RULES.md  MEMORY.md  GOALS.md  LOG.md
+agent/      llm.py (providers) · gh.py (Issues API) · gitops.py · tasks/
+content/    queue.md + drafts/
+revenue/    ledger.json · PLAYBOOK.md · products/ · REPORT.md
+site/       landing page template
+.github/    workflows: daily · chat · self-improve · publish
+```
+
+- `agent/llm.py` — one `complete()` call over Gemini, Groq, OpenRouter, OpenAI or Anthropic. Default: Gemini's free tier.
+- `agent/tasks/` — brief, content, leads, revenue, improve, chat. One file each, about 80 lines.
+- State is files in git. Every action is a commit, so `git revert` undoes anything the agent did.
+
+## Cost
+
+₹0. Public repo → GitHub Actions minutes are free. Model calls use a free-tier API key (Gemini's free tier needs no card). GitHub Pages is free.
+
+## Start
+
+Read [SETUP.md](SETUP.md) — 15 minutes, no terminal needed.
