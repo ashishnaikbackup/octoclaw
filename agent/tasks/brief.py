@@ -1,4 +1,5 @@
 from agent import brain, gh, gitops, ledger, llm
+from agent.tasks.reflect import day_number
 from agent.config import stamp_ist, today_ist
 
 SYSTEM = (
@@ -16,7 +17,7 @@ def run():
     loops = [i for i in open_issues if i["title"] != title]
     s = ledger.summary()
 
-    lines = [f"_Generated {stamp_ist()}_", "", "## Money"]
+    lines = [f"_Generated {stamp_ist()} — day {day_number()}_", "", "## Money"]
     lines.append(
         f"- This month: **{ledger.money(s['this_month'])}** of the {ledger.money(s['goal'])} goal"
     )

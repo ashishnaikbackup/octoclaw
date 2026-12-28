@@ -24,20 +24,17 @@ Without this the agent can run but cannot commit its own work.
 
 Your site appears at `https://<your-username>.github.io/<repo>`.
 
-## 4. Get a free model key
+## 4. No key needed
 
-1. Go to **aistudio.google.com/apikey** → **Create API key** → copy it.
-2. In your repo: **Settings → Secrets and variables → Actions → New repository secret**. Name `GEMINI_API_KEY`, paste the key.
-3. Optional: on the **Variables** tab add `LLM_MODEL` with a free model ID from AI Studio (for example `gemini-2.5-flash-lite`). Leave it out and the code uses its default.
+The agent works with no API key at all: it calls Pollinations' keyless text endpoint (`text.pollinations.ai/openai`, model `openai-fast`). Free, no signup, rate-limited to one request per 45 seconds and 100 a day — the daily run spaces its calls and waits when the API says to.
 
-Other free providers — pick one, same place:
+**Optional upgrade** — if you want better writing later, add a free Gemini key:
 
-| Provider | Variable `LLM_PROVIDER` | Secret | Free limits (Dec 2026) |
-|---|---|---|---|
-| Google Gemini | `gemini` (default) | `GEMINI_API_KEY` | Free tier on the Flash / Flash-Lite models, no card |
-| Groq | `groq` | `GROQ_API_KEY` | 10 req/min, 100 req/day on `openai/gpt-oss-120b` |
-| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | 20 req/min, 50 req/day on `:free` models |
-| OpenAI / Anthropic | `openai` / `anthropic` | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | Paid |
+1. **aistudio.google.com/apikey** → Create API key → copy it.
+2. Settings → Secrets and variables → Actions → New repository secret: `GEMINI_API_KEY`.
+3. Settings → Variables → New repository variable: `LLM_PROVIDER` = `gemini`.
+
+Same pattern for `groq`, `openrouter`, `openai` or `anthropic`. Leave all of it alone and the keyless endpoint keeps working.
 
 ## 5. Fill in the brain (5 minutes, the highest-leverage step)
 

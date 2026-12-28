@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 from agent import brain, gh, gitops, ledger, llm
 from agent.config import today_ist
@@ -47,6 +48,22 @@ def handle(text):
         brain.append("MEMORY.md", f"- {today_ist()} — {note}")
         gitops.commit(["brain/MEMORY.md"], "brain: memory added from chat")
         return f"Remembered:\n\n> {note}"
+
+    if text.startswith("/skill "):
+        rest = text[len("/skill "):].strip()
+        if ":" in rest:
+            name, body = rest.split(":", 1)
+        elif " " in rest:
+            name, body = rest.split(None, 1)
+        else:
+            name, body = rest, ""
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "skill"
+        os.makedirs("skills", exist_ok=True)
+        path = f"skills/{slug}.md"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"# {name.strip()}\n\n{body.strip()}\n")
+        gitops.commit([path], f"skills: added {slug}")
+        return f"Skill saved to `skills/{slug}.md`. I read the skills list every run."
 
     if text.startswith("/income "):
         rest = text[len("/income "):].strip()

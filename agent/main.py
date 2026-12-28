@@ -10,10 +10,11 @@ TASKS = {
     "leads": "agent.tasks.leads",
     "revenue": "agent.tasks.revenue",
     "improve": "agent.tasks.improve",
+    "reflect": "agent.tasks.reflect",
 }
 
 GROUPS = {
-    "all": ["brief", "content", "leads"],
+    "all": ["brief", "content", "leads", "reflect"],
     "weekly": ["improve", "revenue"],
 }
 

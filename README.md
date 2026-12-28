@@ -12,6 +12,7 @@ A GitHub-native take on the OpenClaw "AI chief of staff" setup (Dr Rushindra Sin
 | Every day | Drafts a content piece (article + 3 short posts + a LinkedIn post) into `content/drafts/` |
 | Every day | Scans Hacker News for fresh paid gigs matching your keywords and drafts a reply for each |
 | Every Sunday | Reads its own activity log and writes new rules into `brain/RULES.md` |
+| Every day | Reflects: writes a one-line digest into `brain/MEMORY.md`, counts the day and the streak |
 | Every Sunday | Writes a revenue report from `revenue/ledger.json` |
 | Whenever you comment on an issue | Replies. That is your chat with the agent — from the GitHub mobile app |
 | On every push | Rebuilds the landing page on GitHub Pages from `site/` and `revenue/products/` |
@@ -25,6 +26,7 @@ Comment on any issue:
 - `/remember I shipped the kit on Gumroad` — saved to `brain/MEMORY.md`
 - `/income 499 gumroad starter kit` — logged in the ledger, totals updated
 - `/goal 20000` — sets this month's revenue target
+- `/skill cold-outreach: three sentences, one question` — saves a reusable procedure into `skills/`, which the agent reads on every run
 
 Open an issue labelled `task` and the title + body become a job.
 
@@ -45,13 +47,18 @@ site/       landing page template
 .github/    workflows: daily · chat · self-improve · publish
 ```
 
-- `agent/llm.py` — one `complete()` call over Gemini, Groq, OpenRouter, OpenAI or Anthropic. Default: Gemini's free tier.
+- `agent/llm.py` — one `complete()` call: keyless Pollinations by default, then Gemini, Groq, OpenRouter, OpenAI or Anthropic if you add a key. Rate-limit aware.
+- `skills/` — procedures the agent writes for itself and reads on every run.
 - `agent/tasks/` — brief, content, leads, revenue, improve, chat. One file each, about 80 lines.
 - State is files in git. Every action is a commit, so `git revert` undoes anything the agent did.
 
-## Cost
+## Cost, and no keys
 
-₹0. Public repo → GitHub Actions minutes are free. Model calls use a free-tier API key (Gemini's free tier needs no card). GitHub Pages is free.
+₹0 and **no API key to add**. The agent calls Pollinations' keyless endpoint (`text.pollinations.ai/openai`, model `openai-fast`): one request at a time, 45 seconds apart, 100 a day — enough for the daily run, which spaces its calls and retries when it is told to wait.
+
+If you ever add a key — a free Gemini key, Groq, OpenRouter, OpenAI or Anthropic — the code picks it up automatically and uses it instead. Set `LLM_PROVIDER` in Settings → Variables to choose.
+
+GitHub Actions minutes are free on a public repo, and so is GitHub Pages.
 
 ## Start
 

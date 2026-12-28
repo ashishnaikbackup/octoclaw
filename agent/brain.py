@@ -33,12 +33,33 @@ def log(line):
     append("LOG.md", f"- {now_ist().strftime('%Y-%m-%d %H:%M')} IST — {line}")
 
 
+def skills_index():
+    d = "skills"
+    if not os.path.isdir(d):
+        return ""
+    rows = []
+    for name in sorted(os.listdir(d)):
+        if not name.endswith(".md") or name.lower() == "readme.md":
+            continue
+        first = ""
+        with open(os.path.join(d, name), encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    first = line.strip().lstrip("#").strip()
+                    break
+        rows.append(f"- {name[:-3]}: {first}")
+    return "\n".join(rows)
+
+
 def context(max_chars=7000):
     parts = []
     for name in ("SOUL.md", "USER.md", "RULES.md", "GOALS.md"):
         body = read(name).strip()
         if body:
             parts.append(f"# {name}\n{body}")
+    skills = skills_index()
+    if skills:
+        parts.append("# skills (procedures you wrote for yourself)\n" + skills)
     mem = read("MEMORY.md").strip()
     if mem:
         parts.append("# MEMORY.md (most recent)\n" + "\n".join(mem.splitlines()[-60:]))
