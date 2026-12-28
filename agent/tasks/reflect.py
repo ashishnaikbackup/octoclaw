@@ -47,6 +47,8 @@ def run():
         state["streak"] = 1
 
     state["runs"] = int(state.get("runs", 0)) + 1
+    if not state.get("first_run"):
+        state["first_run"] = today
     state["last_run"] = today
 
     line = f"- {today} — day {state['runs']} (streak {state['streak']}): " + (", ".join(tasks) or "no tasks logged")
