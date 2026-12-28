@@ -73,6 +73,11 @@ def run():
     except Exception as exc:
         brain.log(f"leads: llm failed ({exc})")
 
-    gh.create_issue(f"Lead radar — {today_ist()}", body, ["leads"])
+    title = f"Lead radar — {today_ist()}"
+    existing = gh.find_issue(title)
+    if existing:
+        gh.comment(existing["number"], body)
+    else:
+        gh.create_issue(title, body, ["leads"])
     brain.log(f"leads: posted {len(hits)} leads")
     gitops.commit(["brain/LOG.md"], f"leads: radar {today_ist()}")

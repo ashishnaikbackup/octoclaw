@@ -12,7 +12,7 @@ on:
   workflow_call:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -35,6 +35,13 @@ jobs:
 
       - name: Build site
         run: python scripts/build_site.py
+
+      - name: Commit the root copy (for Pages on main / root)
+        run: |
+          git config user.email "octoclaw@users.noreply.github.com"
+          git config user.name "octoclaw"
+          git add index.html products
+          git diff --cached --quiet || (git commit -m "site: publish" && git push)
 
       - uses: actions/configure-pages@v5
         with:
