@@ -26,15 +26,15 @@ Your site appears at `https://<your-username>.github.io/<repo>`.
 
 ## 4. No key needed
 
-The agent works with no API key at all: it calls Pollinations' keyless text endpoint (`text.pollinations.ai/openai`, model `openai-fast`). Free, no signup, rate-limited to one request per 45 seconds and 100 a day — the daily run spaces its calls and waits when the API says to.
+The agent works with no API key at all. It tries a chain of keyless text endpoints (flm, APIsFreeLLM, GrexLabs, Vireonix, VLM Run, Pollinations) and uses the first that answers. A failing endpoint is skipped for the rest of the run.
 
-**Optional upgrade** — if you want better writing later, add a free Gemini key:
+**Optional upgrade** — if you ever want a specific model, add a free Gemini key:
 
 1. **aistudio.google.com/apikey** → Create API key → copy it.
 2. Settings → Secrets and variables → Actions → New repository secret: `GEMINI_API_KEY`.
 3. Settings → Variables → New repository variable: `LLM_PROVIDER` = `gemini`.
 
-Same pattern for `groq`, `openrouter`, `openai` or `anthropic`. Leave all of it alone and the keyless endpoint keeps working.
+Same pattern for `groq`, `openrouter`, `openai` or `anthropic`. Leave it alone and the keyless chain keeps working.
 
 ## 5. Fill in the brain (5 minutes, the highest-leverage step)
 

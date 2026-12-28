@@ -47,14 +47,14 @@ site/       landing page template
 .github/    workflows: daily · chat · self-improve · publish
 ```
 
-- `agent/llm.py` — one `complete()` call: keyless Pollinations by default, then Gemini, Groq, OpenRouter, OpenAI or Anthropic if you add a key. Rate-limit aware.
+- `agent/llm.py` — one `complete()` call: a chain of keyless endpoints by default, or Gemini, Groq, OpenRouter, OpenAI, Anthropic if you add a key.
 - `skills/` — procedures the agent writes for itself and reads on every run.
 - `agent/tasks/` — brief, content, leads, revenue, improve, chat. One file each, about 80 lines.
 - State is files in git. Every action is a commit, so `git revert` undoes anything the agent did.
 
 ## Cost, and no keys
 
-₹0 and **no API key to add**. The agent calls Pollinations' keyless endpoint (`text.pollinations.ai/openai`, model `openai-fast`): one request at a time, 45 seconds apart, 100 a day — enough for the daily run, which spaces its calls and retries when it is told to wait.
+₹0 and **no API key to add**. The agent tries a chain of keyless endpoints — flm, APIsFreeLLM, GrexLabs, Vireonix, VLM Run, Pollinations — and uses the first one that answers. One that fails is skipped for the rest of the run, so a bad endpoint costs seconds, not minutes.
 
 If you ever add a key — a free Gemini key, Groq, OpenRouter, OpenAI or Anthropic — the code picks it up automatically and uses it instead. Set `LLM_PROVIDER` in Settings → Variables to choose.
 
