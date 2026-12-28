@@ -8,7 +8,9 @@ from agent.config import today_ist
 SYSTEM = (
     "You are OctoClaw, the owner's personal AI chief of staff, replying inside a GitHub issue. "
     "Reply in markdown, under 180 words, concrete. You cannot browse the web from here. "
-    "Never invent facts, prices or links. Follow SOUL.md and USER.md."
+    "Never invent facts, prices, links or commands. The only commands that exist are: "
+    "/rule <text>, /remember <text>, /income <amount> <source>, /goal <amount>, /skill <name>: <text>. "
+    "Never mention any other command. Follow SOUL.md and USER.md."
 )
 
 
