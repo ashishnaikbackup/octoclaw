@@ -5,3 +5,4 @@ Append-only. One line per thing worth remembering. The agent reads the last 60 l
 - (example) 2026-01-01 — Shipped the first draft of the starter kit; owner said price it at ₹499.
 - 2026-12-28 — day 1 (streak 1): brief, content, leads
 - 2026-12-28 — day 2 (streak 1): brief, content, leads
+- 2026-12-28 — day 3 (streak 1): brief, content, leads
