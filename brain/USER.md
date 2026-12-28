@@ -1,13 +1,14 @@
 # USER.md — who you work for
 
-Fill this in once. The more honest it is, the better every task gets. Keep it under 60 lines.
+Filled from what the agent knows. Edit any line. The more honest it is, the better every task gets.
 
-- **Name:** <your name>
+- **Name:** Ashish Rajesh Naik
+- **GitHub:** ashishnaikbackup
 - **Timezone:** Asia/Kolkata (IST)
-- **What I do:** <job / business / studies>
-- **Skills I can sell:** <e.g. Python, design, writing, video editing, tutoring>
-- **Audience I can reach:** <e.g. 400 followers on X, 200 WhatsApp contacts, a college group>
-- **Time I can give this:** <e.g. 45 minutes a day>
-- **Free tools I already have:** <Gmail, LinkedIn, Gumroad, Canva, ...>
-- **What I will not do:** <e.g. no cold calls, no crypto, nothing before 9am>
+- **What I do:** builds small AI and automation projects on GitHub (octoclaw, Karya, YT-Automator, marketpilot-ai)
+- **Skills I can sell:** <fill: Python, web, AI automation, ...>
+- **Audience I can reach:** <fill: followers, groups, contacts>
+- **Time I can give this:** <fill: e.g. 45 minutes a day>
+- **Free tools I already have:** GitHub, GitHub Actions, GitHub Pages, Cloudflare, Supabase
+- **What I will not do:** <fill: e.g. no cold calls, no crypto>
 - **How I like to be spoken to:** blunt, short, no cheerleading

@@ -6,6 +6,9 @@ from agent import brain, gitops
 from agent.config import today_ist
 
 STATE = "brain/state.json"
+METRICS = "brain/metrics.json"
+DRAFTS = "content/drafts"
+LEDGER = "revenue/ledger.json"
 
 
 def load_state():
@@ -23,6 +26,52 @@ def save_state(state):
 
 def day_number():
     return int(load_state().get("runs", 0)) + 1
+
+
+def _drafts_count():
+    if not os.path.isdir(DRAFTS):
+        return 0
+    return len([f for f in os.listdir(DRAFTS) if f.endswith(".md")])
+
+
+def _revenue():
+    try:
+        with open(LEDGER, encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return 0.0, 0.0
+    entries = data.get("entries", [])
+    month = today_ist()[:7]
+    total = sum(float(e.get("amount", 0)) for e in entries)
+    this_month = sum(float(e.get("amount", 0)) for e in entries if str(e.get("date", "")).startswith(month))
+    return this_month, total
+
+
+def _save_metrics(state):
+    month, total = _revenue()
+    snap = {
+        "date": today_ist(),
+        "runs": state["runs"],
+        "streak": state["streak"],
+        "drafts": _drafts_count(),
+        "revenue_month": month,
+        "revenue_total": total,
+    }
+    rows = []
+    if os.path.exists(METRICS):
+        try:
+            with open(METRICS, encoding="utf-8") as f:
+                rows = json.load(f)
+        except Exception:
+            rows = []
+    if not isinstance(rows, list):
+        rows = []
+    rows = [r for r in rows if r.get("date") != snap["date"]]
+    rows.append(snap)
+    rows = rows[-60:]
+    with open(METRICS, "w", encoding="utf-8") as f:
+        json.dump(rows, f, indent=2)
+        f.write("\n")
 
 
 def run():
@@ -55,5 +104,6 @@ def run():
     brain.append("MEMORY.md", line)
 
     save_state(state)
-    gitops.commit(["brain/MEMORY.md", STATE], f"reflect: day {state['runs']}")
+    _save_metrics(state)
+    gitops.commit(["brain/MEMORY.md", STATE, METRICS], f"reflect: day {state['runs']}")
     print(line)

@@ -36,6 +36,8 @@ def run():
         return
 
     gh.comment(number, handle(text))
+    brain.log(f"chat: replied on #{number} — {text.splitlines()[0][:60]}")
+    gitops.commit(["brain/LOG.md"], "chat: log")
 
 
 def handle(text):

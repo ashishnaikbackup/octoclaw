@@ -32,6 +32,12 @@ ul.list { list-style:none; padding:0; margin:0; }
 ul.list li { border-bottom:1px solid var(--line); padding:10px 0; font-size:15px; }
 ul.list li:last-child { border-bottom:0; }
 .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); }
+.chart { display:flex; align-items:flex-end; gap:6px; height:120px; margin:14px 0 4px; }
+.chart .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; }
+.chart .b span { display:block; width:100%; background:linear-gradient(180deg,#7ee787,#3fb950); border-radius:4px 4px 0 0; min-height:3px; }
+.chart .b em { font-style:normal; font-size:10px; color:var(--muted); }
+.move { background:linear-gradient(180deg,#12241b,#121821); border:1px solid #1f3a2a; border-radius:12px; padding:18px 20px; margin:14px 0; }
+.move p:last-child { margin-bottom:0; }
 article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; }
 article.doc h1 { font-size:28px; }
 article.doc pre { background:#0d1219; padding:14px; border-radius:10px; overflow:auto; }

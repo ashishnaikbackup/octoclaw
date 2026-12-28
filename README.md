@@ -56,7 +56,7 @@ brain/      SOUL.md  USER.md  RULES.md  MEMORY.md  GOALS.md  LOG.md
 agent/      llm.py (providers) · gh.py (Issues API) · gitops.py · tasks/
 content/    queue.md + drafts/
 revenue/    ledger.json · PLAYBOOK.md · products/ · REPORT.md
-site/       landing page template
+scripts/    build_site.py — builds the whole GitHub Pages site
 .github/    workflows: daily · chat · self-improve · publish
 ```
 

@@ -90,6 +90,12 @@ ul.list { list-style:none; padding:0; margin:0; }
 ul.list li { border-bottom:1px solid var(--line); padding:10px 0; font-size:15px; }
 ul.list li:last-child { border-bottom:0; }
 .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); }
+.chart { display:flex; align-items:flex-end; gap:6px; height:120px; margin:14px 0 4px; }
+.chart .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; }
+.chart .b span { display:block; width:100%; background:linear-gradient(180deg,#7ee787,#3fb950); border-radius:4px 4px 0 0; min-height:3px; }
+.chart .b em { font-style:normal; font-size:10px; color:var(--muted); }
+.move { background:linear-gradient(180deg,#12241b,#121821); border:1px solid #1f3a2a; border-radius:12px; padding:18px 20px; margin:14px 0; }
+.move p:last-child { margin-bottom:0; }
 article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; }
 article.doc h1 { font-size:28px; }
 article.doc pre { background:#0d1219; padding:14px; border-radius:10px; overflow:auto; }
@@ -219,6 +225,45 @@ def fetch_issues():
         return []
 
 
+def fetch_latest_issue(label):
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not token or not repo:
+        return None
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/issues?state=all&labels={label}&per_page=1",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "octoclaw",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:
+            items = json.loads(r.read().decode())
+        return items[0] if items else None
+    except Exception:
+        return None
+
+
+def section(text, heading):
+    m = re.search(r"^## " + re.escape(heading) + r"\s*\n+(.*?)(?=\n## |\n---|\Z)", text or "", re.S | re.M)
+    return m.group(1).strip() if m else ""
+
+
+def bar_chart(rows, key):
+    if not rows:
+        return ""
+    values = [float(r.get(key, 0) or 0) for r in rows]
+    top = max(values) or 1
+    bars = "".join(
+        f'<div class="b" title="{esc(r.get("date", ""))}: {v:g}"><span style="height:{max(3, int(v / top * 100))}%"></span>'
+        f'<em>{esc(str(r.get("date", ""))[5:])}</em></div>'
+        for r, v in zip(rows, values)
+    )
+    return f'<div class="chart">{bars}</div>'
+
+
 def load_state():
     state = read_json("brain/state.json", {})
     ledger = read_json("revenue/ledger.json", {"entries": [], "goal_monthly": 0, "currency": "INR"})
@@ -287,6 +332,31 @@ def build_dashboard(repo_url, products):
     pct = int(round(d["this_month"] / d["goal"] * 100)) if d["goal"] else 0
     pct = max(0, min(100, pct))
 
+    metrics = read_json("brain/metrics.json", [])
+    if not isinstance(metrics, list):
+        metrics = []
+    metrics = metrics[-14:]
+
+    brief = fetch_latest_issue("brief")
+    move = section(brief.get("body", ""), "Today's one move") if brief else ""
+    move_html = (
+        f'<div class="move"><p class="eyebrow">Today\'s one move</p>{md_to_html(move)}'
+        f'<p class="mono">from <a href="{esc(brief.get("html_url", "#"))}">issue #{brief.get("number")}</a></p></div>'
+        if move
+        else ""
+    )
+
+    chart_html = ""
+    if metrics:
+        chart_html = (
+            "<h2>Drafts per day</h2>"
+            + bar_chart(metrics, "drafts")
+            + "<p class=\"muted\">One bar per day the agent ran. Taller means more drafts in the folder.</p>"
+            + "<h2>Revenue per day</h2>"
+            + bar_chart(metrics, "revenue_total")
+            + "<p class=\"muted\">All-time ledger total at the end of each day.</p>"
+        )
+
     issues = fetch_issues()
     loops = "".join(
         f'<li><a href="{esc(i["html_url"])}">#{i["number"]} {esc(i["title"])}</a> '
@@ -319,6 +389,8 @@ def build_dashboard(repo_url, products):
 <h1>Dashboard</h1>
 <p class="lede">Every number here is read from the repository at build time — state.json, the ledger, the log, the brain files and the open issues.</p>
 
+{move_html}
+
 <div class="grid">
 {stat("Day", str(day), "runs since the first one")}
 {stat("Streak", f"{streak}d", "days in a row it showed up")}
@@ -329,6 +401,8 @@ def build_dashboard(repo_url, products):
 <h2>Goal progress</h2>
 <div class="bar"><span style="width:{pct}%"></span></div>
 <p class="muted">{pct}% of {money(d["goal"], d["currency"])} this month. Log a sale by commenting <code>/income 499 gumroad</code> on any issue.</p>
+
+{chart_html}
 
 <h2>Open loops</h2>
 <ul class="list">{loops}</ul>
