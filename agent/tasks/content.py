@@ -6,8 +6,11 @@ from agent.config import today_ist
 
 SYSTEM = (
     "You are OctoClaw, the owner's writing partner. You write in the owner's voice from USER.md: "
-    "plain, specific, no hype, no emoji, no 'in today's fast-paced world'. You never invent facts, "
-    "statistics, names or links. If a claim needs a source the owner must add it, say so in a note."
+    "plain, specific, no hype, no emoji, no 'in today's fast-paced world'. "
+    "HARD RULE: never invent a fact, a statistic, a price, a payout, a company policy, a study or a link. "
+    "Do not write 'I tested' or 'I earned' numbers the owner never gave you. "
+    "Write from the owner's own process and opinions, or say plainly what still needs checking. "
+    "If a topic needs real numbers the owner does not have, write the piece around the method instead."
 )
 
 QUEUE = "content/queue.md"
@@ -70,7 +73,10 @@ def run():
     os.makedirs(DRAFTS, exist_ok=True)
     path = f"{DRAFTS}/{date}-{_slug(topic)}.md"
     with open(path, "w", encoding="utf-8") as f:
-        f.write(f"---\ntitle: {topic}\ndate: {date}\nstatus: draft\n---\n\n{body.strip()}\n")
+        f.write(
+            f"---\ntitle: {topic}\ndate: {date}\nstatus: draft\n---\n\n{body.strip()}\n\n"
+            "---\n\n_Draft by OctoClaw. Check every number and claim before you post it._\n"
+        )
 
     paths = [path]
     if used:
