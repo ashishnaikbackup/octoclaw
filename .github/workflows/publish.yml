@@ -4,8 +4,12 @@ on:
   push:
     branches: [main, master]
     paths:
-      - "site/**"
       - "revenue/products/**"
+      - "content/drafts/**"
+      - "brain/**"
+      - "skills/**"
+      - "revenue/ledger.json"
+      - "revenue/REPORT.md"
       - "scripts/build_site.py"
       - ".github/workflows/publish.yml"
   workflow_dispatch:
@@ -34,6 +38,8 @@ jobs:
         run: pip install --quiet markdown
 
       - name: Build site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/build_site.py
 
       - name: Commit the root copy (for Pages on main / root)

@@ -1,50 +1,45 @@
 import html
+import json
 import os
+import re
 import shutil
+import urllib.request
 
 SRC = "site"
 OUT = "_site"
 PRODUCTS = "revenue/products"
+DRAFTS = "content/drafts"
+SKILLS = "skills"
 
 try:
     import markdown as md_lib
 except ImportError:
     md_lib = None
 
-PRODUCT_PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__ — OctoClaw</title>
-<style>
-body { margin:0; background:#0b0f14; color:#e6edf3; font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-.wrap { max-width:720px; margin:0 auto; padding:56px 24px; }
-a { color:#7ee787; }
-h1 { font-size:36px; line-height:1.15; margin:12px 0 8px; }
-.lede { color:#8b98a5; font-size:18px; }
-.buy { display:inline-block; margin:16px 0 28px; padding:10px 18px; border-radius:8px; background:#7ee787; color:#08110a; font-weight:600; text-decoration:none; }
-hr { border:0; border-top:1px solid #1f2a37; margin:28px 0; }
-pre { background:#121821; padding:16px; border-radius:10px; overflow:auto; }
-code { background:#121821; padding:2px 5px; border-radius:4px; }
-</style>
-</head>
-<body>
-<main class="wrap">
-<p><a href="../index.html">← all products</a></p>
-<h1>__TITLE__</h1>
-<p class="lede">__SUMMARY__</p>
-<p><a class="buy" href="__URL__">__PRICE__</a></p>
-<hr>
-__BODY__
-</main>
-</body>
-</html>
-"""
-
 
 def esc(x):
     return html.escape(str(x or ""))
+
+
+def md_to_html(text):
+    if md_lib is not None:
+        return md_lib.markdown(text, extensions=["extra"])
+    return "<pre>" + html.escape(text) + "</pre>"
+
+
+def read(path, default=""):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
 
 
 def parse_front_matter(text):
@@ -61,10 +56,104 @@ def parse_front_matter(text):
     return meta, body
 
 
-def md_to_html(text):
-    if md_lib is not None:
-        return md_lib.markdown(text, extensions=["extra"])
-    return "<pre>" + html.escape(text) + "</pre>"
+CSS = """
+:root { --bg:#0b0f14; --card:#121821; --line:#1f2a37; --text:#e6edf3; --muted:#8b98a5; --accent:#7ee787; --accent2:#79c0ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+a { color:var(--accent2); }
+.wrap { max-width:960px; margin:0 auto; padding:40px 24px 72px; }
+nav { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); background:#0d1219; position:sticky; top:0; z-index:5; }
+nav .brand { font-weight:700; color:var(--text); text-decoration:none; margin-right:8px; }
+nav a { text-decoration:none; color:var(--muted); font-size:14px; }
+nav a.on, nav a:hover { color:var(--accent); }
+h1 { font-size:clamp(28px,5vw,44px); line-height:1.12; margin:8px 0 12px; letter-spacing:-.02em; }
+h2 { font-size:22px; margin:40px 0 12px; letter-spacing:-.01em; }
+h3 { font-size:17px; margin:0 0 6px; }
+p { margin:0 0 12px; }
+.eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.08em; font-size:12px; font-weight:600; margin:0; }
+.lede { color:var(--muted); font-size:19px; max-width:640px; }
+.muted { color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; padding:0; list-style:none; margin:0; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.card p { color:var(--muted); font-size:14px; margin:0 0 10px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.stat .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+.stat .value { font-size:30px; font-weight:700; margin-top:4px; }
+.stat .note { color:var(--muted); font-size:13px; }
+.bar { height:8px; background:#1c2634; border-radius:99px; overflow:hidden; margin:10px 0 4px; }
+.bar > span { display:block; height:100%; background:var(--accent); }
+.btn, .buy { display:inline-block; margin-top:14px; padding:10px 18px; border-radius:8px; background:var(--accent); color:#08110a; font-weight:600; text-decoration:none; }
+.btn:hover, .buy:hover { filter:brightness(1.1); }
+.card .buy { font-size:14px; padding:6px 12px; margin:0; }
+.soon { color:var(--muted); font-size:14px; }
+ul.list { list-style:none; padding:0; margin:0; }
+ul.list li { border-bottom:1px solid var(--line); padding:10px 0; font-size:15px; }
+ul.list li:last-child { border-bottom:0; }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); }
+article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; }
+article.doc h1 { font-size:28px; }
+article.doc pre { background:#0d1219; padding:14px; border-radius:10px; overflow:auto; }
+article.doc code { background:#0d1219; padding:2px 5px; border-radius:4px; font-size:14px; }
+article.doc table { border-collapse:collapse; width:100%; font-size:14px; }
+article.doc th, article.doc td { border:1px solid var(--line); padding:6px 10px; text-align:left; }
+footer { margin-top:80px; padding-top:22px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+"""
+
+NAV = [
+    ("index.html", "Home"),
+    ("dashboard.html", "Dashboard"),
+    ("content.html", "Content"),
+    ("revenue.html", "Revenue"),
+    ("brain.html", "Brain"),
+    ("products.html", "Products"),
+]
+
+
+def page(title, body, active="", repo_url="#", base=""):
+    links = "".join(
+        f'<a class="{"on" if name == active else ""}" href="{base}{name}">{label}</a>'
+        for name, label in NAV
+    )
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)} — OctoClaw</title>
+<link rel="stylesheet" href="{base}assets/style.css">
+</head>
+<body>
+<nav><a class="brand" href="{base}index.html">OctoClaw</a>{links}<a href="{esc(repo_url)}">GitHub</a></nav>
+<main class="wrap">
+{body}
+<footer><p>Running on <a href="{esc(repo_url)}">OctoClaw</a>. Free tiers only. Built {esc(now())}.</p></footer>
+</main>
+</body>
+</html>
+"""
+
+
+def now():
+    from datetime import datetime, timezone, timedelta
+
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %H:%M IST")
+
+
+def money(x, cur="INR"):
+    return f"{cur} {float(x):,.0f}"
+
+
+def stat(label, value, note=""):
+    return (
+        '<div class="stat">'
+        f'<div class="label">{esc(label)}</div>'
+        f'<div class="value">{esc(value)}</div>'
+        f'<div class="note">{esc(note)}</div>'
+        "</div>"
+    )
+
+
+# ---------------------------------------------------------------- data
 
 
 def load_products():
@@ -74,10 +163,276 @@ def load_products():
     for name in sorted(os.listdir(PRODUCTS)):
         if not name.endswith(".md") or name.lower() == "readme.md":
             continue
-        with open(os.path.join(PRODUCTS, name), encoding="utf-8") as f:
-            meta, body = parse_front_matter(f.read())
+        meta, body = parse_front_matter(read(os.path.join(PRODUCTS, name)))
         out.append({"slug": name[:-3], "meta": meta, "body": body})
     return out
+
+
+def load_drafts():
+    out = []
+    if not os.path.isdir(DRAFTS):
+        return out
+    for name in sorted(os.listdir(DRAFTS), reverse=True):
+        if not name.endswith(".md"):
+            continue
+        meta, body = parse_front_matter(read(os.path.join(DRAFTS, name)))
+        out.append({"slug": name[:-3], "meta": meta, "body": body})
+    return out
+
+
+def load_skills():
+    out = []
+    if not os.path.isdir(SKILLS):
+        return out
+    for name in sorted(os.listdir(SKILLS)):
+        if not name.endswith(".md") or name.lower() == "readme.md":
+            continue
+        text = read(os.path.join(SKILLS, name)).strip()
+        first = next((l.strip().lstrip("#").strip() for l in text.splitlines() if l.strip()), name)
+        out.append({"slug": name[:-3], "title": first, "body": text})
+    return out
+
+
+def load_log():
+    lines = [l[2:].strip() for l in read("brain/LOG.md").splitlines() if l.startswith("- ")]
+    return list(reversed(lines))
+
+
+def fetch_issues():
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not token or not repo:
+        return []
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/issues?state=open&per_page=12",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "octoclaw",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:
+            items = json.loads(r.read().decode())
+        return [i for i in items if "pull_request" not in i]
+    except Exception:
+        return []
+
+
+def load_state():
+    state = read_json("brain/state.json", {})
+    ledger = read_json("revenue/ledger.json", {"entries": [], "goal_monthly": 0, "currency": "INR"})
+    entries = ledger.get("entries", [])
+    month = now()[3:11]  # not used for maths; kept simple below
+    from datetime import datetime, timezone, timedelta
+
+    ym = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m")
+    total = sum(float(e.get("amount", 0)) for e in entries)
+    this_month = sum(float(e.get("amount", 0)) for e in entries if str(e.get("date", "")).startswith(ym))
+    goal = float(ledger.get("goal_monthly", 0) or 0)
+    return {
+        "state": state,
+        "entries": entries,
+        "total": total,
+        "this_month": this_month,
+        "goal": goal,
+        "currency": ledger.get("currency", "INR"),
+    }
+
+
+# ---------------------------------------------------------------- pages
+
+
+def build_home(repo_url):
+    return page(
+        "an AI agent that lives in GitHub",
+        """
+<header>
+<p class="eyebrow">A personal AI agent that lives in GitHub</p>
+<h1>It shows up at 8am, every day, without a laptop.</h1>
+<p class="lede">No installs. No server. No subscription. GitHub Actions is the machine, Issues is the chat, the repo is the brain.</p>
+<p><a class="btn" href="dashboard.html">Open the live dashboard</a></p>
+</header>
+
+<section>
+<h2>What it does on its own</h2>
+<ul class="grid">
+<li class="card"><h3>Morning brief</h3><p>08:00 IST every day: money so far, open loops, today's one move.</p></li>
+<li class="card"><h3>Content drafts</h3><p>One piece a day — article, three short posts, a LinkedIn post — in your voice.</p></li>
+<li class="card"><h3>Lead radar</h3><p>Scans Hacker News for fresh paid work that fits your skills, and drafts the reply.</p></li>
+<li class="card"><h3>Self-improvement</h3><p>Every Sunday it reads its own log and writes new rules for next week.</p></li>
+</ul>
+</section>
+
+<section>
+<h2>Look inside</h2>
+<ul class="grid">
+<li class="card"><h3><a href="dashboard.html">Dashboard</a></h3><p>Day count, streak, money, open loops, recent activity.</p></li>
+<li class="card"><h3><a href="content.html">Content</a></h3><p>Every draft it has written, rendered.</p></li>
+<li class="card"><h3><a href="revenue.html">Revenue</a></h3><p>Ledger, goal progress, the playbook.</p></li>
+<li class="card"><h3><a href="brain.html">Brain</a></h3><p>SOUL, USER, RULES, MEMORY, GOALS — what it knows and has learned.</p></li>
+</ul>
+</section>
+""",
+        "index.html",
+        repo_url,
+    )
+
+
+def build_dashboard(repo_url, products):
+    d = load_state()
+    st = d["state"]
+    day = int(st.get("runs", 0)) or 0
+    streak = int(st.get("streak", 0)) or 0
+    pct = int(round(d["this_month"] / d["goal"] * 100)) if d["goal"] else 0
+    pct = max(0, min(100, pct))
+
+    issues = fetch_issues()
+    loops = "".join(
+        f'<li><a href="{esc(i["html_url"])}">#{i["number"]} {esc(i["title"])}</a> '
+        f'<span class="mono">{esc(str(i.get("created_at", ""))[:10])}</span></li>'
+        for i in issues
+    ) or '<li class="muted">No open issues.</li>'
+
+    log = load_log()[:12]
+    log_html = "".join(f'<li class="mono">{esc(l)}</li>' for l in log) or '<li class="muted">Nothing logged yet.</li>'
+
+    drafts = load_drafts()[:4]
+    drafts_html = "".join(
+        f'<li><a href="content.html#{esc(p["slug"])}">{esc(p["meta"].get("title") or p["slug"])}</a> '
+        f'<span class="mono">{esc(p["meta"].get("date", ""))}</span></li>'
+        for p in drafts
+    ) or '<li class="muted">No drafts yet.</li>'
+
+    skills = load_skills()
+    skills_html = "".join(f'<li><b>{esc(s["slug"])}</b> — <span class="muted">{esc(s["title"])}</span></li>' for s in skills)
+    skills_html = skills_html or '<li class="muted">No skills yet. Comment <code>/skill name: how-to</code> on an issue.</li>'
+
+    rules = read("brain/RULES.md").split("## Learned rules")[-1].strip()
+    rules_html = md_to_html(rules) if rules else "<p class='muted'>Nothing learned yet.</p>"
+
+    mem_lines = [l for l in read("brain/MEMORY.md").splitlines() if l.startswith("- ")][-8:]
+    mem_html = "".join(f'<li class="mono">{esc(l[2:])}</li>' for l in mem_lines) or "<li class='muted'>Empty.</li>"
+
+    body = f"""
+<p class="eyebrow">Live from the repo</p>
+<h1>Dashboard</h1>
+<p class="lede">Every number here is read from the repository at build time — state.json, the ledger, the log, the brain files and the open issues.</p>
+
+<div class="grid">
+{stat("Day", str(day), "runs since the first one")}
+{stat("Streak", f"{streak}d", "days in a row it showed up")}
+{stat("This month", money(d["this_month"], d["currency"]), f"of a {money(d["goal"], d["currency"])} goal")}
+{stat("All time", money(d["total"], d["currency"]), f"{len(d["entries"])} ledger entries")}
+</div>
+
+<h2>Goal progress</h2>
+<div class="bar"><span style="width:{pct}%"></span></div>
+<p class="muted">{pct}% of {money(d["goal"], d["currency"])} this month. Log a sale by commenting <code>/income 499 gumroad</code> on any issue.</p>
+
+<h2>Open loops</h2>
+<ul class="list">{loops}</ul>
+
+<h2>Recent activity</h2>
+<ul class="list">{log_html}</ul>
+
+<h2>Latest drafts</h2>
+<ul class="list">{drafts_html}</ul>
+
+<h2>Skills it wrote for itself</h2>
+<ul class="list">{skills_html}</ul>
+
+<h2>What it has learned</h2>
+<article class="doc">{rules_html}</article>
+
+<h2>Memory — the last 8 lines</h2>
+<ul class="list">{mem_html}</ul>
+"""
+    return page("Dashboard", body, "dashboard.html", repo_url)
+
+
+def build_content(repo_url):
+    drafts = load_drafts()
+    if not drafts:
+        inner = '<p class="muted">No drafts yet. The daily run writes one every morning.</p>'
+    else:
+        inner = "".join(
+            f'<article class="doc" id="{esc(p["slug"])}">'
+            f'<p class="mono">{esc(p["meta"].get("date", ""))} · draft</p>'
+            + md_to_html(p["body"])
+            + "</article>"
+            for p in drafts
+        )
+    body = f"""
+<p class="eyebrow">Written by the agent</p>
+<h1>Content</h1>
+<p class="lede">{len(drafts)} drafts. Each one is an article plus three short posts and a LinkedIn post — copy it out, edit it, post it.</p>
+{inner}
+"""
+    return page("Content", body, "content.html", repo_url)
+
+
+def build_revenue(repo_url):
+    d = load_state()
+    pct = int(round(d["this_month"] / d["goal"] * 100)) if d["goal"] else 0
+    rows = "".join(
+        f'<li><span class="mono">{esc(str(e.get("date", "")))}</span> — '
+        f'<b>{money(e.get("amount", 0), d["currency"])}</b> — {esc(e.get("source", ""))}'
+        f'{(" — " + esc(e.get("note"))) if e.get("note") else ""}</li>'
+        for e in reversed(d["entries"])
+    ) or '<li class="muted">No entries yet. When money lands, comment <code>/income 499 gumroad</code>.</li>'
+
+    report = read("revenue/REPORT.md").strip()
+    report_html = md_to_html(report) if report else "<p class='muted'>The first weekly report is written on Sunday.</p>"
+    playbook = read("revenue/PLAYBOOK.md").strip()
+
+    body = f"""
+<p class="eyebrow">The ledger</p>
+<h1>Revenue</h1>
+<div class="grid">
+{stat("This month", money(d["this_month"], d["currency"]), f"goal {money(d["goal"], d["currency"])}")}
+{stat("All time", money(d["total"], d["currency"]), f"{len(d["entries"])} entries")}
+{stat("Goal reached", f"{pct}%", "this month")}
+</div>
+
+<h2>Entries</h2>
+<ul class="list">{rows}</ul>
+
+<h2>Last weekly report</h2>
+<article class="doc">{report_html}</article>
+
+<h2>The playbook</h2>
+<article class="doc">{md_to_html(playbook) if playbook else ""}</article>
+"""
+    return page("Revenue", body, "revenue.html", repo_url)
+
+
+def build_brain(repo_url):
+    parts = []
+    for name, title in (
+        ("SOUL.md", "SOUL — who it is"),
+        ("USER.md", "USER — who it works for"),
+        ("GOALS.md", "GOALS — the scoreboard"),
+        ("RULES.md", "RULES — what it has learned"),
+        ("MEMORY.md", "MEMORY — what happened"),
+    ):
+        text = read(os.path.join("brain", name)).strip()
+        if text:
+            parts.append(f'<h2>{esc(title)}</h2><article class="doc">{md_to_html(text)}</article>')
+
+    skills = load_skills()
+    if skills:
+        parts.append("<h2>Skills</h2>")
+        for s in skills:
+            parts.append(f'<article class="doc"><h3>{esc(s["slug"])}</h3>{md_to_html(s["body"])}</article>')
+
+    body = f"""
+<p class="eyebrow">The files it reads every run</p>
+<h1>Brain</h1>
+<p class="lede">Plain markdown in the repo. Edit any of it — the agent reads these files before every task.</p>
+{"".join(parts)}
+"""
+    return page("Brain", body, "brain.html", repo_url)
 
 
 def product_card(p):
@@ -93,21 +448,39 @@ def product_card(p):
     return (
         '<article class="card">'
         f'<h3><a href="products/{p["slug"]}.html">{title}</a></h3>'
-        f'<p>{summary}</p>'
+        f"<p>{summary}</p>"
         f"{action}"
         "</article>"
     )
 
 
-def product_page(p):
+def build_products(repo_url, products):
+    cards = "\n".join(product_card(p) for p in products)
+    if not cards:
+        cards = '<p class="muted">No products yet. Add a markdown file to revenue/products/.</p>'
+    body = f"""
+<p class="eyebrow">Things built with OctoClaw</p>
+<h1>Products</h1>
+<p class="lede">Each file in <code>revenue/products/</code> becomes a card here. Links go straight to checkout.</p>
+<div class="grid">{cards}</div>
+"""
+    return page("Products", body, "products.html", repo_url)
+
+
+def product_page_html(p, repo_url="#"):
     meta = p["meta"]
-    return (
-        PRODUCT_PAGE.replace("__TITLE__", esc(meta.get("title") or p["slug"]))
-        .replace("__SUMMARY__", esc(meta.get("summary", "")))
-        .replace("__URL__", esc(meta.get("url", "#")))
-        .replace("__PRICE__", esc(meta.get("price", "Buy")))
-        .replace("__BODY__", md_to_html(p["body"]))
-    )
+    body = f"""
+<p><a href="../products.html">← all products</a></p>
+<p class="eyebrow">Product</p>
+<h1>{esc(meta.get("title") or p["slug"])}</h1>
+<p class="lede">{esc(meta.get("summary", ""))}</p>
+<p><a class="buy" href="{esc(meta.get("url", "#"))}">{esc(meta.get("price", "Buy"))}</a></p>
+<article class="doc">{md_to_html(p["body"])}</article>
+"""
+    return page(meta.get("title") or p["slug"], body, "products.html", repo_url, base="../")
+
+
+# ---------------------------------------------------------------- main
 
 
 def main():
@@ -119,42 +492,39 @@ def main():
 
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    os.makedirs(OUT)
+    os.makedirs(os.path.join(OUT, "assets"))
+    os.makedirs(os.path.join(OUT, "products"))
 
-    for name in os.listdir(SRC):
-        if name == "index.html":
-            continue
-        src = os.path.join(SRC, name)
-        dst = os.path.join(OUT, name)
-        if os.path.isdir(src):
-            shutil.copytree(src, dst)
-        else:
-            shutil.copy2(src, dst)
-
-    products = load_products()
-    cards = "\n".join(product_card(p) for p in products)
-    if not cards:
-        cards = '<p class="muted">No products yet. Add a markdown file to revenue/products/.</p>'
-
-    with open(os.path.join(SRC, "index.html"), encoding="utf-8") as f:
-        index_html = f.read()
-    index_html = index_html.replace("<!-- PRODUCTS -->", cards).replace("__REPO_URL__", esc(repo_url))
-
-    os.makedirs(os.path.join(OUT, "products"), exist_ok=True)
+    os.makedirs("assets", exist_ok=True)
     os.makedirs("products", exist_ok=True)
 
+    products = load_products()
+
+    pages = {
+        "index.html": build_home(repo_url),
+        "dashboard.html": build_dashboard(repo_url, products),
+        "content.html": build_content(repo_url),
+        "revenue.html": build_revenue(repo_url),
+        "brain.html": build_brain(repo_url),
+        "products.html": build_products(repo_url, products),
+    }
+
+    for name, html_text in pages.items():
+        for base in (OUT, "."):
+            with open(os.path.join(base, name), "w", encoding="utf-8") as f:
+                f.write(html_text)
+
     for p in products:
-        html_text = product_page(p)
+        html_text = product_page_html(p, repo_url)
         for base in (os.path.join(OUT, "products"), "products"):
             with open(os.path.join(base, p["slug"] + ".html"), "w", encoding="utf-8") as f:
                 f.write(html_text)
 
-    # The built site, and a copy at the repo root for Pages served from main / root.
-    for path in (os.path.join(OUT, "index.html"), "index.html"):
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(index_html)
+    for base in (os.path.join(OUT, "assets"), "assets"):
+        with open(os.path.join(base, "style.css"), "w", encoding="utf-8") as f:
+            f.write(CSS)
 
-    print(f"built {OUT}: index + {len(products)} product page(s)")
+    print(f"built {OUT}: {len(pages)} pages, {len(products)} product(s)")
 
 
 if __name__ == "__main__":

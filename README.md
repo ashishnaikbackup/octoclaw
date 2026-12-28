@@ -15,7 +15,20 @@ A GitHub-native take on the OpenClaw "AI chief of staff" setup (Dr Rushindra Sin
 | Every day | Reflects: writes a one-line digest into `brain/MEMORY.md`, counts the day and the streak |
 | Every Sunday | Writes a revenue report from `revenue/ledger.json` |
 | Whenever you comment on an issue | Replies. That is your chat with the agent — from the GitHub mobile app |
-| On every push | Rebuilds the landing page on GitHub Pages from `site/` and `revenue/products/` |
+| On every push | Rebuilds the GitHub Pages site: landing page, live dashboard, content, revenue, brain, products |
+
+## The site (GitHub Pages)
+
+`scripts/build_site.py` builds the whole site from the repo at every push:
+
+| Page | What is on it |
+|---|---|
+| `index.html` | the landing page |
+| `dashboard.html` | day count, streak, money vs goal, open loops, recent activity, drafts, skills, learned rules, memory |
+| `content.html` | every draft, rendered |
+| `revenue.html` | the ledger, goal progress, the last weekly report, the playbook |
+| `brain.html` | SOUL, USER, GOALS, RULES, MEMORY, skills — the files it reads every run |
+| `products.html` | product cards from `revenue/products/` |
 
 ## Talk to it (Issues = the chat)
 
