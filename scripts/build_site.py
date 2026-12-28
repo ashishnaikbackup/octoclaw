@@ -56,10 +56,13 @@ def parse_front_matter(text):
     return meta, body
 
 
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b0f14"/><path d="M8 21c0-7 3.6-11 8-11s8 4 8 11" stroke="#7ee787" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="23" r="2" fill="#7ee787"/><circle cx="20" cy="23" r="2" fill="#7ee787"/></svg>
+"""
+
 CSS = """
 :root { --bg:#0b0f14; --card:#121821; --line:#1f2a37; --text:#e6edf3; --muted:#8b98a5; --accent:#7ee787; --accent2:#79c0ff; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+body { margin:0; background:radial-gradient(1100px 520px at 50% -220px, #12202c 0%, var(--bg) 62%) no-repeat, var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
 a { color:var(--accent2); }
 .wrap { max-width:960px; margin:0 auto; padding:40px 24px 72px; }
 nav { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); background:#0d1219; position:sticky; top:0; z-index:5; }
@@ -74,7 +77,10 @@ p { margin:0 0 12px; }
 .lede { color:var(--muted); font-size:19px; max-width:640px; }
 .muted { color:var(--muted); }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; padding:0; list-style:none; margin:0; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; transition:border-color .15s ease, transform .15s ease; }
+.card:hover { border-color:#2f4256; transform:translateY(-1px); }
+.pill { display:inline-block; padding:4px 12px; border-radius:99px; background:#12241b; border:1px solid #1f3a2a; color:var(--accent); font-size:13px; margin:0 0 10px; }
+nav .brand::before { content:""; display:inline-block; width:9px; height:9px; border-radius:3px; background:var(--accent); margin-right:8px; }
 .card p { color:var(--muted); font-size:14px; margin:0 0 10px; }
 .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
 .stat .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
@@ -126,6 +132,7 @@ def page(title, body, active="", repo_url="#", base=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} — OctoClaw</title>
+<link rel="icon" href="{base}assets/favicon.svg">
 <link rel="stylesheet" href="{base}assets/style.css">
 </head>
 <body>
@@ -411,6 +418,7 @@ def build_dashboard(repo_url, products):
     body = f"""
 <p class="eyebrow">Live from the repo</p>
 <h1>Dashboard</h1>
+<p><span class="pill">Day {day} · streak {streak}d · {money(d["this_month"], d["currency"])} this month</span></p>
 <p class="lede">Every number here is read from the repository at build time — state.json, the ledger, the log, the brain files and the open issues.</p>
 
 {move_html}
@@ -470,6 +478,14 @@ def build_content(repo_url):
     return page("Content", body, "content.html", repo_url)
 
 
+CHANNELS = [
+    ("A small paid product", "₹99–₹999", "You paste a checkout link into a file in revenue/products/. The agent writes the product page, the launch posts and the content that points at it."),
+    ("Services", "₹1,000–₹10,000 a job", "Every morning the agent scans Hacker News for paid work that fits your skills and drafts the reply. You send it."),
+    ("Affiliate", "a cut per sale", "You add your referral link to brain/USER.md. The agent weaves the tool into drafts where it genuinely fits."),
+    ("Newsletter + sponsor", "one slot a month", "The agent turns the daily draft into an issue. A sponsor slot becomes real at 200+ subscribers."),
+]
+
+
 def build_revenue(repo_url):
     d = load_state()
     pct = int(round(d["this_month"] / d["goal"] * 100)) if d["goal"] else 0
@@ -492,6 +508,12 @@ def build_revenue(repo_url):
 {stat("All time", money(d["total"], d["currency"]), f"{len(d["entries"])} entries")}
 {stat("Goal reached", f"{pct}%", "this month")}
 </div>
+
+<h2>How the money comes in</h2>
+<div class="grid">
+{"".join(f'<article class="card"><h3>{esc(t)}</h3><p class="pill">{esc(v)}</p><p>{esc(d)}</p></article>' for t, v, d in CHANNELS)}
+</div>
+<p class="muted">The agent drafts; you send, post or pay. Nothing goes out without you.</p>
 
 <h2>Entries</h2>
 <ul class="list">{rows}</ul>
@@ -621,6 +643,8 @@ def main():
     for base in (os.path.join(OUT, "assets"), "assets"):
         with open(os.path.join(base, "style.css"), "w", encoding="utf-8") as f:
             f.write(CSS)
+        with open(os.path.join(base, "favicon.svg"), "w", encoding="utf-8") as f:
+            f.write(FAVICON)
 
     print(f"built {OUT}: {len(pages)} pages, {len(products)} product(s)")
 
