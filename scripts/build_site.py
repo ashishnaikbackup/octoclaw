@@ -246,6 +246,27 @@ def fetch_latest_issue(label):
         return None
 
 
+def fetch_latest_comment(number):
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not token or not repo or not number:
+        return ""
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/issues/{number}/comments?per_page=100",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "octoclaw",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:
+            items = json.loads(r.read().decode())
+        return items[-1]["body"] if items else ""
+    except Exception:
+        return ""
+
+
 def section(text, heading):
     m = re.search(r"^## " + re.escape(heading) + r"\s*\n+(.*?)(?=\n## |\n---|\Z)", text or "", re.S | re.M)
     return m.group(1).strip() if m else ""
@@ -338,7 +359,10 @@ def build_dashboard(repo_url, products):
     metrics = metrics[-14:]
 
     brief = fetch_latest_issue("brief")
-    move = section(brief.get("body", ""), "Today's one move") if brief else ""
+    brief_text = ""
+    if brief:
+        brief_text = fetch_latest_comment(brief.get("number")) or brief.get("body", "")
+    move = section(brief_text, "Today's one move")
     move_html = (
         f'<div class="move"><p class="eyebrow">Today\'s one move</p>{md_to_html(move)}'
         f'<p class="mono">from <a href="{esc(brief.get("html_url", "#"))}">issue #{brief.get("number")}</a></p></div>'
