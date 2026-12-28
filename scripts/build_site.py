@@ -99,6 +99,17 @@ def product_card(p):
     )
 
 
+def product_page(p):
+    meta = p["meta"]
+    return (
+        PRODUCT_PAGE.replace("__TITLE__", esc(meta.get("title") or p["slug"]))
+        .replace("__SUMMARY__", esc(meta.get("summary", "")))
+        .replace("__URL__", esc(meta.get("url", "#")))
+        .replace("__PRICE__", esc(meta.get("price", "Buy")))
+        .replace("__BODY__", md_to_html(p["body"]))
+    )
+
+
 def main():
     repo_url = os.environ.get("REPO_URL", "")
     if not repo_url and os.environ.get("GITHUB_REPOSITORY"):
@@ -126,40 +137,22 @@ def main():
         cards = '<p class="muted">No products yet. Add a markdown file to revenue/products/.</p>'
 
     with open(os.path.join(SRC, "index.html"), encoding="utf-8") as f:
-        page = f.read()
-    page = page.replace("<!-- PRODUCTS -->", cards).replace("__REPO_URL__", esc(repo_url))
-
-    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page)
+        index_html = f.read()
+    index_html = index_html.replace("<!-- PRODUCTS -->", cards).replace("__REPO_URL__", esc(repo_url))
 
     os.makedirs(os.path.join(OUT, "products"), exist_ok=True)
-    for p in products:
-        meta = p["meta"]
-        page = (
-            PRODUCT_PAGE.replace("__TITLE__", esc(meta.get("title") or p["slug"]))
-            .replace("__SUMMARY__", esc(meta.get("summary", "")))
-            .replace("__URL__", esc(meta.get("url", "#")))
-            .replace("__PRICE__", esc(meta.get("price", "Buy")))
-            .replace("__BODY__", md_to_html(p["body"]))
-        )
-        with open(os.path.join(OUT, "products", p["slug"] + ".html"), "w", encoding="utf-8") as f:
-            f.write(page)
-
-    # GitHub Pages on the "main / root" setting serves the repo root, so keep a copy there too.
-    with open("index.html", "w", encoding="utf-8") as f:
-        f.write(page)
     os.makedirs("products", exist_ok=True)
+
     for p in products:
-        meta = p["meta"]
-        page = (
-            PRODUCT_PAGE.replace("__TITLE__", esc(meta.get("title") or p["slug"]))
-            .replace("__SUMMARY__", esc(meta.get("summary", "")))
-            .replace("__URL__", esc(meta.get("url", "#")))
-            .replace("__PRICE__", esc(meta.get("price", "Buy")))
-            .replace("__BODY__", md_to_html(p["body"]))
-        )
-        with open(os.path.join("products", p["slug"] + ".html"), "w", encoding="utf-8") as f:
-            f.write(page)
+        html_text = product_page(p)
+        for base in (os.path.join(OUT, "products"), "products"):
+            with open(os.path.join(base, p["slug"] + ".html"), "w", encoding="utf-8") as f:
+                f.write(html_text)
+
+    # The built site, and a copy at the repo root for Pages served from main / root.
+    for path in (os.path.join(OUT, "index.html"), "index.html"):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(index_html)
 
     print(f"built {OUT}: index + {len(products)} product page(s)")
 
