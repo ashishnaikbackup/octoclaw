@@ -1,5 +1,6 @@
 import os
 import subprocess
+import time
 
 
 def _git(*args, check=True):
@@ -16,5 +17,12 @@ def commit(paths, message):
     if not changed:
         return False
     _git("commit", "-m", message)
+
+    branch = _git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() or "main"
+    for attempt in range(3):
+        if _git("push", check=False).returncode == 0:
+            return True
+        _git("pull", "--rebase", "--autostash", "origin", branch, check=False)
+        time.sleep(2)
     _git("push")
     return True

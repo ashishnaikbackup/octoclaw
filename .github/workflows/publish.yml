@@ -41,7 +41,14 @@ jobs:
           git config user.email "octoclaw@users.noreply.github.com"
           git config user.name "octoclaw"
           git add index.html products
-          git diff --cached --quiet || (git commit -m "site: publish" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "site: publish"
+            for i in 1 2 3; do
+              git pull --rebase --autostash -q origin main || true
+              git push && break
+              sleep 3
+            done
+          fi
 
       - uses: actions/configure-pages@v5
         with:
