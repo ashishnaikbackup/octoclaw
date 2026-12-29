@@ -101,6 +101,14 @@ ul.list li:last-child { border-bottom:0; }
 .chart .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; }
 .chart .b span { display:block; width:100%; background:var(--accent); border-radius:3px 3px 0 0; min-height:3px; }
 .chart .b em { font-style:normal; font-size:10px; color:var(--muted); }
+.streaks { display:flex; gap:5px; flex-wrap:wrap; margin:10px 0 6px; }
+.streaks i { width:16px; height:16px; border-radius:4px; background:#eef0f3; display:block; }
+.streaks i.on { background:var(--accent); }
+.mini { display:flex; align-items:center; gap:12px; font-size:14px; margin:8px 0; }
+.mini .label { flex:0 0 150px; color:var(--muted); }
+.mini .bar { flex:1; margin:0; }
+.mini b { flex:0 0 70px; text-align:right; font-weight:600; }
+.next { font-size:14px; color:var(--muted); }
 .pill { display:inline-block; padding:3px 10px; border-radius:99px; background:#f1f5f9; color:var(--muted); font-size:13px; margin:0 0 10px; }
 .move { background:#f6fbf7; border:1px solid #d7ecd9; border-radius:10px; padding:18px 20px; margin:14px 0; }
 .move p:last-child { margin-bottom:0; }
@@ -181,6 +189,12 @@ def now():
     from datetime import datetime, timezone, timedelta
 
     return datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %H:%M IST")
+
+
+def ist_today():
+    from datetime import datetime, timezone, timedelta
+
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
 
 
 def money(x, cur="INR"):
@@ -420,6 +434,38 @@ def build_dashboard(repo_url, products):
             + "<p class=\"muted\">All-time ledger total at the end of each day.</p>"
         )
 
+    from datetime import timedelta
+
+    dates = {str(r.get("date")) for r in metrics}
+    today = ist_today()
+    cells = "".join(
+        f'<i class="{"on" if (today - timedelta(days=n)).isoformat() in dates else ""}" '
+        f'title="{(today - timedelta(days=n)).isoformat()}"></i>'
+        for n in range(13, -1, -1)
+    )
+    streak_html = f'<div class="streaks">{cells}</div><p class="muted">Last 14 days — a green square is a day the agent ran.</p>'
+
+    queue_text = read("content/queue.md")
+    q_done = queue_text.count("- [x]")
+    q_todo = queue_text.count("- [ ]")
+    q_total = q_done + q_todo
+    q_pct = int(round(q_done / q_total * 100)) if q_total else 0
+    rules_count = sum(1 for l in read("brain/RULES.md").splitlines() if l.strip().startswith("- "))
+    skills_count = len(load_skills())
+    drafts_count = len(load_drafts())
+    ledger_entries = len(d["entries"])
+
+    mini_html = (
+        f'<div class="mini"><span class="label">Content queue</span><div class="bar"><span style="width:{q_pct}%"></span></div>'
+        f'<b>{q_done}/{q_total}</b></div>'
+        f'<div class="mini"><span class="label">Goal this month</span><div class="bar"><span style="width:{pct}%"></span></div>'
+        f'<b>{pct}%</b></div>'
+        f'<div class="mini"><span class="label">Drafts written</span><b>{drafts_count}</b></div>'
+        f'<div class="mini"><span class="label">Rules it learned</span><b>{rules_count}</b></div>'
+        f'<div class="mini"><span class="label">Skills it wrote</span><b>{skills_count}</b></div>'
+        f'<div class="mini"><span class="label">Ledger entries</span><b>{ledger_entries}</b></div>'
+    )
+
     issues = fetch_issues()
     loops = "".join(
         f'<li><a href="{esc(i["html_url"])}">#{i["number"]} {esc(i["title"])}</a> '
@@ -462,9 +508,19 @@ def build_dashboard(repo_url, products):
 {stat("All time", money(d["total"], d["currency"]), f"{len(d["entries"])} ledger entries")}
 </div>
 
-<h2>Goal progress</h2>
-<div class="bar"><span style="width:{pct}%"></span></div>
-<p class="muted">{pct}% of {money(d["goal"], d["currency"])} this month. Log a sale by commenting <code>/income 499 gumroad</code> on any issue.</p>
+<h2>At a glance</h2>
+{mini_html}
+
+<h2>Did it show up?</h2>
+{streak_html}
+
+<h2>Next runs</h2>
+<ul class="list next">
+<li>Daily 08:00 IST — brief, content draft, lead radar, reflect</li>
+<li>Sunday 08:30 IST — self-improvement rules and the revenue report</li>
+<li>Any issue comment — a reply within a minute or two</li>
+</ul>
+<p class="muted"><a href="control.html">Open Control</a> to send a command, log a sale or edit the brain.</p>
 
 {chart_html}
 

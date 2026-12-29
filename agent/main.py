@@ -1,7 +1,11 @@
 import argparse
 import importlib
+import json
+import os
 import sys
 import traceback
+
+from agent.config import today_ist
 
 TASKS = {
     "brief": "agent.tasks.brief",
@@ -19,10 +23,28 @@ GROUPS = {
 }
 
 
+def _already_ran_today():
+    try:
+        with open("brain/state.json", encoding="utf-8") as f:
+            return json.load(f).get("last_run") == today_ist()
+    except Exception:
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(description="OctoClaw agent")
     parser.add_argument("task", nargs="?", default="all")
     args = parser.parse_args()
+
+    # The schedule fires twice a day as a safety net; a second scheduled run on a day
+    # that already produced a brief skips, so the twice-daily slots cost nothing.
+    if (
+        os.environ.get("RUN_EVENT") == "schedule"
+        and args.task == "all"
+        and _already_ran_today()
+    ):
+        print("skip: the daily run already happened today")
+        return
 
     if args.task in GROUPS:
         names = GROUPS[args.task]

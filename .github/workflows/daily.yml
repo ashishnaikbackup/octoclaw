@@ -3,6 +3,7 @@ name: daily
 on:
   schedule:
     - cron: "30 2 * * *"        # 08:00 IST
+    - cron: "30 6 * * *"        # 12:00 IST — safety net; skips if the morning run happened
   push:
     branches: [main]
     paths:
@@ -51,6 +52,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LEAD_KEYWORDS: ${{ vars.LEAD_KEYWORDS || 'freelance,contract,hiring,paid' }}
           TASK: ${{ inputs.task || 'all' }}
+          RUN_EVENT: ${{ github.event_name }}
         run: python -m agent.main "$TASK"
 
   publish:
