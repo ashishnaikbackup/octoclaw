@@ -164,7 +164,10 @@ function askOctoClaw() {
   var el = document.getElementById("ask");
   var t = (el && el.value || "").trim();
   if (!t) return false;
-  window.location.href = "__BASE__chat.html?q=" + encodeURIComponent(t);
+  var url = "__REPO__" + "/issues/new?title=" + encodeURIComponent(t.split("\\n")[0].slice(0, 80))
+    + "&body=" + encodeURIComponent(t) + "&labels=task";
+  window.open(url, "_blank");
+  el.value = "";
   return false;
 }
 </script>
@@ -177,7 +180,6 @@ NAV = [
     ("revenue.html", "Revenue"),
     ("brain.html", "Brain"),
     ("products.html", "Products"),
-    ("chat.html", "Chat"),
     ("control.html", "Control"),
 ]
 
@@ -187,7 +189,7 @@ def page(title, body, active="", repo_url="#", base=""):
         f'<a class="{"on" if name == active else ""}" href="{base}{name}">{label}</a>'
         for name, label in NAV
     )
-    ask_script = ASK_SCRIPT.replace("__BASE__", base)
+    ask_script = ASK_SCRIPT.replace("__REPO__", esc(repo_url))
     inline_css = " ".join(CSS.split())
     return f"""<!doctype html>
 <html lang="en">
@@ -498,6 +500,16 @@ def build_dashboard(repo_url, products):
         f'<div class="mini"><span class="label">Ledger entries</span><b>{ledger_entries}</b></div>'
     )
 
+    thread = read("brain/THREAD.md").strip()
+    thread_html = ""
+    if thread:
+        blocks = ["## " + b for b in thread.split("\n## ") if b.strip()]
+        thread_html = "".join(
+            f'<article class="doc">{md_to_html(b)}</article>' for b in blocks[-4:][::-1]
+        )
+    else:
+        thread_html = '<p class="muted">No conversations yet. Use the prompt bar above — it opens an issue, the agent replies there and the exchange is copied here.</p>'
+
     issues = fetch_issues()
     loops = "".join(
         f'<li><a href="{esc(i["html_url"])}">#{i["number"]} {esc(i["title"])}</a> '
@@ -555,6 +567,9 @@ def build_dashboard(repo_url, products):
 <p class="muted"><a href="control.html">Open Control</a> to send a command, log a sale or edit the brain.</p>
 
 {chart_html}
+
+<h2>Last conversations</h2>
+{thread_html}
 
 <h2>Open loops</h2>
 <ul class="list">{loops}</ul>
@@ -933,7 +948,6 @@ def main():
         "brain.html": build_brain(repo_url),
         "products.html": build_products(repo_url, products),
         "control.html": build_control(repo_url),
-        "chat.html": build_chat(repo_url, slug),
     }
 
     for name, html_text in pages.items():

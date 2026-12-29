@@ -38,9 +38,17 @@ def run():
     if not text:
         return
 
-    gh.comment(number, handle(text))
+    reply = handle(text)
+    gh.comment(number, reply)
+
+    from agent.config import stamp_ist
+
+    brain.append(
+        "THREAD.md",
+        f"\n## {stamp_ist()} — issue #{number}\n\n**You:** {text.strip()[:1200]}\n\n**OctoClaw:** {reply.strip()[:2000]}\n",
+    )
     brain.log(f"chat: replied on #{number} — {text.splitlines()[0][:60]}")
-    gitops.commit(["brain/LOG.md"], "chat: log")
+    gitops.commit(["brain/LOG.md", "brain/THREAD.md"], "chat: log + thread")
 
 
 def handle(text):

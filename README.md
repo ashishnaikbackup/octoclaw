@@ -29,7 +29,6 @@ A GitHub-native take on the OpenClaw "AI chief of staff" setup (Dr Rushindra Sin
 | `revenue.html` | the ledger, goal progress, the last weekly report, the playbook |
 | `brain.html` | SOUL, USER, GOALS, RULES, MEMORY, skills — the files it reads every run |
 | `products.html` | product cards from `revenue/products/` |
-| `chat.html` | talk to the agent and read the reply on the page. Needs a fine-grained GitHub token (Issues: read and write) pasted once — it lives in the browser's localStorage, never in the repo |
 | `control.html` | run `/income`, `/goal`, `/rule`, `/remember`, `/skill`, `/topic`, and jump to the files it reads and the workflows |
 
 ## Talk to it (Issues = the chat)
