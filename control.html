@@ -12,6 +12,10 @@
 </head>
 <body>
 <nav><a class="brand" href="index.html">OctoClaw</a><a class="" href="index.html">Home</a><a class="" href="dashboard.html">Dashboard</a><a class="" href="content.html">Content</a><a class="" href="revenue.html">Revenue</a><a class="" href="brain.html">Brain</a><a class="" href="products.html">Products</a><a class="on" href="control.html">Control</a><a href="#">GitHub</a></nav>
+<form class="ask" onsubmit="return askOctoClaw()">
+<input id="ask" placeholder="Ask OctoClaw — a task, or /income 499 gumroad, or /topic ..." aria-label="Ask OctoClaw">
+<button type="submit">Send</button>
+</form>
 <main class="wrap">
 
 <p class="eyebrow">Do it from the page</p>
@@ -71,7 +75,21 @@ function skill() { const n = v("skill-name"); const t = v("skill-txt"); if (n &&
 function topic() { const t = v("topic-txt"); if (t) cmd("/topic " + t); }
 </script>
 
-<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:14 IST.</p></footer>
+<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:19 IST.</p></footer>
 </main>
+
+<script>
+function askOctoClaw() {
+  var el = document.getElementById("ask");
+  var t = (el && el.value || "").trim();
+  if (!t) return false;
+  var url = "#" + "/issues/new?title=" + encodeURIComponent(t.split("\n")[0].slice(0, 80))
+    + "&body=" + encodeURIComponent(t) + "&labels=task";
+  window.open(url, "_blank");
+  el.value = "";
+  return false;
+}
+</script>
+
 </body>
 </html>

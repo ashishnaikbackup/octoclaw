@@ -12,27 +12,31 @@
 </head>
 <body>
 <nav><a class="brand" href="index.html">OctoClaw</a><a class="" href="index.html">Home</a><a class="on" href="dashboard.html">Dashboard</a><a class="" href="content.html">Content</a><a class="" href="revenue.html">Revenue</a><a class="" href="brain.html">Brain</a><a class="" href="products.html">Products</a><a class="" href="control.html">Control</a><a href="#">GitHub</a></nav>
+<form class="ask" onsubmit="return askOctoClaw()">
+<input id="ask" placeholder="Ask OctoClaw — a task, or /income 499 gumroad, or /topic ..." aria-label="Ask OctoClaw">
+<button type="submit">Send</button>
+</form>
 <main class="wrap">
 
 <p class="eyebrow">Live from the repo</p>
 <h1>Dashboard</h1>
-<p><span class="pill">Day 3 · streak 1d · INR 0 this month</span></p>
+<p><span class="pill">Day 4 · streak 2d · INR 0 this month</span></p>
 <p class="lede">Every number here is read from the repository at build time — state.json, the ledger, the log, the brain files and the open issues.</p>
 
 
 
 <div class="grid">
-<div class="stat"><div class="label">Day</div><div class="value">3</div><div class="note">runs since the first one</div></div>
-<div class="stat"><div class="label">Streak</div><div class="value">1d</div><div class="note">days in a row it showed up</div></div>
+<div class="stat"><div class="label">Day</div><div class="value">4</div><div class="note">runs since the first one</div></div>
+<div class="stat"><div class="label">Streak</div><div class="value">2d</div><div class="note">days in a row it showed up</div></div>
 <div class="stat"><div class="label">This month</div><div class="value">INR 0</div><div class="note">of a INR 10,000 goal</div></div>
 <div class="stat"><div class="label">All time</div><div class="value">INR 0</div><div class="note">0 ledger entries</div></div>
 </div>
 
 <h2>At a glance</h2>
-<div class="mini"><span class="label">Content queue</span><div class="bar"><span style="width:43%"></span></div><b>3/7</b></div><div class="mini"><span class="label">Goal this month</span><div class="bar"><span style="width:0%"></span></div><b>0%</b></div><div class="mini"><span class="label">Drafts written</span><b>2</b></div><div class="mini"><span class="label">Rules it learned</span><b>6</b></div><div class="mini"><span class="label">Skills it wrote</span><b>1</b></div><div class="mini"><span class="label">Ledger entries</span><b>0</b></div>
+<div class="mini"><span class="label">Content queue</span><div class="bar"><span style="width:57%"></span></div><b>4/7</b></div><div class="mini"><span class="label">Goal this month</span><div class="bar"><span style="width:0%"></span></div><b>0%</b></div><div class="mini"><span class="label">Drafts written</span><b>3</b></div><div class="mini"><span class="label">Rules it learned</span><b>6</b></div><div class="mini"><span class="label">Skills it wrote</span><b>1</b></div><div class="mini"><span class="label">Ledger entries</span><b>0</b></div>
 
 <h2>Did it show up?</h2>
-<div class="streaks"><i class="" title="2026-12-16"></i><i class="" title="2026-12-17"></i><i class="" title="2026-12-18"></i><i class="" title="2026-12-19"></i><i class="" title="2026-12-20"></i><i class="" title="2026-12-21"></i><i class="" title="2026-12-22"></i><i class="" title="2026-12-23"></i><i class="" title="2026-12-24"></i><i class="" title="2026-12-25"></i><i class="" title="2026-12-26"></i><i class="" title="2026-12-27"></i><i class="on" title="2026-12-28"></i><i class="" title="2026-12-29"></i></div><p class="muted">Last 14 days — a green square is a day the agent ran.</p>
+<div class="streaks"><i class="" title="2026-12-16"></i><i class="" title="2026-12-17"></i><i class="" title="2026-12-18"></i><i class="" title="2026-12-19"></i><i class="" title="2026-12-20"></i><i class="" title="2026-12-21"></i><i class="" title="2026-12-22"></i><i class="" title="2026-12-23"></i><i class="" title="2026-12-24"></i><i class="" title="2026-12-25"></i><i class="" title="2026-12-26"></i><i class="" title="2026-12-27"></i><i class="on" title="2026-12-28"></i><i class="on" title="2026-12-29"></i></div><p class="muted">Last 14 days — a green square is a day the agent ran.</p>
 
 <h2>Next runs</h2>
 <ul class="list next">
@@ -42,16 +46,16 @@
 </ul>
 <p class="muted"><a href="control.html">Open Control</a> to send a command, log a sale or edit the brain.</p>
 
-<h2>Drafts per day</h2><div class="chart"><div class="b" title="2026-12-28: 2"><span style="height:100%"></span><em>12-28</em></div></div><p class="muted">One bar per day the agent ran. Taller means more drafts in the folder.</p><h2>Revenue per day</h2><div class="chart"><div class="b" title="2026-12-28: 0"><span style="height:3%"></span><em>12-28</em></div></div><p class="muted">All-time ledger total at the end of each day.</p>
+<h2>Drafts per day</h2><div class="chart"><div class="b" title="2026-12-28: 2"><span style="height:66%"></span><em>12-28</em></div><div class="b" title="2026-12-29: 3"><span style="height:100%"></span><em>12-29</em></div></div><p class="muted">One bar per day the agent ran. Taller means more drafts in the folder.</p><h2>Revenue per day</h2><div class="chart"><div class="b" title="2026-12-28: 0"><span style="height:3%"></span><em>12-28</em></div><div class="b" title="2026-12-29: 0"><span style="height:3%"></span><em>12-29</em></div></div><p class="muted">All-time ledger total at the end of each day.</p>
 
 <h2>Open loops</h2>
 <ul class="list"><li class="muted">No open issues.</li></ul>
 
 <h2>Recent activity</h2>
-<ul class="list"><li class="mono">2026-12-29 10:56 IST — chat: replied on #5 — /topic what I learned building OctoClaw</li><li class="mono">2026-12-28 17:41 IST — leads: posted 8 leads</li><li class="mono">2026-12-28 17:41 IST — content: drafted &#x27;Five free APIs that actually pay in 2026&#x27; -&gt; content/drafts/2026-12-28-five-free-apis-that-actually-pay-in-2026.md</li><li class="mono">2026-12-28 17:40 IST — brief: sent (2 open loops, month INR 0)</li><li class="mono">2026-12-28 17:39 IST — leads: posted 8 leads</li><li class="mono">2026-12-28 17:38 IST — content: drafted &#x27;What I learned running an AI agent that lives in GitHub Actions&#x27; -&gt; content/drafts/2026-12-28-what-i-learned-running-an-ai-agent-that-lives-in-github-acti.md</li><li class="mono">2026-12-28 17:38 IST — brief: sent (1 open loops, month INR 0)</li><li class="mono">2026-12-28 17:35 IST — leads: posted 8 leads</li></ul>
+<ul class="list"><li class="mono">2026-12-29 11:16 IST — leads: posted 8 leads</li><li class="mono">2026-12-29 11:16 IST — content: drafted &#x27;The 30-minute weekly review that keeps a one-person business alive&#x27; -&gt; content/drafts/2026-12-29-the-30-minute-weekly-review-that-keeps-a-one-person-business.md</li><li class="mono">2026-12-29 11:15 IST — brief: sent (4 open loops, month INR 0)</li><li class="mono">2026-12-29 10:56 IST — chat: replied on #5 — /topic what I learned building OctoClaw</li><li class="mono">2026-12-28 17:41 IST — leads: posted 8 leads</li><li class="mono">2026-12-28 17:41 IST — content: drafted &#x27;Five free APIs that actually pay in 2026&#x27; -&gt; content/drafts/2026-12-28-five-free-apis-that-actually-pay-in-2026.md</li><li class="mono">2026-12-28 17:40 IST — brief: sent (2 open loops, month INR 0)</li><li class="mono">2026-12-28 17:39 IST — leads: posted 8 leads</li></ul>
 
 <h2>Latest drafts</h2>
-<ul class="list"><li><a href="content.html#2026-12-28-what-i-learned-running-an-ai-agent-that-lives-in-github-acti">What I learned running an AI agent that lives in GitHub Actions</a> <span class="mono">2026-12-28</span></li><li><a href="content.html#2026-12-28-five-free-apis-that-actually-pay-in-2026">Five free APIs that actually pay in 2026</a> <span class="mono">2026-12-28</span></li></ul>
+<ul class="list"><li><a href="content.html#2026-12-29-the-30-minute-weekly-review-that-keeps-a-one-person-business">The 30-minute weekly review that keeps a one-person business alive</a> <span class="mono">2026-12-29</span></li><li><a href="content.html#2026-12-28-what-i-learned-running-an-ai-agent-that-lives-in-github-acti">What I learned running an AI agent that lives in GitHub Actions</a> <span class="mono">2026-12-28</span></li><li><a href="content.html#2026-12-28-five-free-apis-that-actually-pay-in-2026">Five free APIs that actually pay in 2026</a> <span class="mono">2026-12-28</span></li></ul>
 
 <h2>Skills it wrote for itself</h2>
 <ul class="list"><li><b>cold-outreach</b> — <span class="muted">cold-outreach — three sentences, one specific detail, one question, never a link in the first message</span></li></ul>
@@ -60,9 +64,23 @@
 <article class="doc"><p><em>Appended by the weekly self-improvement run.</em></p></article>
 
 <h2>Memory — the last 8 lines</h2>
-<ul class="list"><li class="mono">(example) 2026-01-01 — Shipped the first draft of the starter kit; owner said price it at ₹499.</li><li class="mono">2026-12-28 — day 1 (streak 1): brief, content, leads</li><li class="mono">2026-12-28 — day 2 (streak 1): brief, content, leads</li><li class="mono">2026-12-28 — day 3 (streak 1): brief, content, leads</li></ul>
+<ul class="list"><li class="mono">(example) 2026-01-01 — Shipped the first draft of the starter kit; owner said price it at ₹499.</li><li class="mono">2026-12-28 — day 1 (streak 1): brief, content, leads</li><li class="mono">2026-12-28 — day 2 (streak 1): brief, content, leads</li><li class="mono">2026-12-28 — day 3 (streak 1): brief, content, leads</li><li class="mono">2026-12-29 — day 4 (streak 2): chat, brief, content, leads</li></ul>
 
-<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:14 IST.</p></footer>
+<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:19 IST.</p></footer>
 </main>
+
+<script>
+function askOctoClaw() {
+  var el = document.getElementById("ask");
+  var t = (el && el.value || "").trim();
+  if (!t) return false;
+  var url = "#" + "/issues/new?title=" + encodeURIComponent(t.split("\n")[0].slice(0, 80))
+    + "&body=" + encodeURIComponent(t) + "&labels=task";
+  window.open(url, "_blank");
+  el.value = "";
+  return false;
+}
+</script>
+
 </body>
 </html>

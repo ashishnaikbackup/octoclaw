@@ -109,6 +109,10 @@ ul.list li:last-child { border-bottom:0; }
 .mini .bar { flex:1; margin:0; }
 .mini b { flex:0 0 70px; text-align:right; font-weight:600; }
 .next { font-size:14px; color:var(--muted); }
+.ask { display:flex; gap:8px; max-width:820px; margin:0 auto; padding:12px 24px 0; }
+.ask input { margin:0; flex:1; min-width:0; }
+.ask button { border:0; border-radius:8px; background:var(--text); color:#fff; font:inherit; font-weight:600; font-size:14px; padding:0 16px; cursor:pointer; }
+.ask button:hover { opacity:.85; }
 .pill { display:inline-block; padding:3px 10px; border-radius:99px; background:#f1f5f9; color:var(--muted); font-size:13px; margin:0 0 10px; }
 .move { background:#f6fbf7; border:1px solid #d7ecd9; border-radius:10px; padding:18px 20px; margin:14px 0; }
 .move p:last-child { margin-bottom:0; }
@@ -130,7 +134,8 @@ footer { margin-top:80px; padding-top:22px; border-top:1px solid var(--line); co
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 @media (max-width:640px) {
-  .wrap { padding:28px 16px 56px; }
+  .wrap { padding:20px 16px 56px; }
+  .ask { padding:8px 16px 0; }
   h1 { font-size:26px; }
   h2 { font-size:18px; margin:30px 0 10px; }
   .lede { font-size:16px; }
@@ -144,6 +149,21 @@ footer { margin-top:80px; padding-top:22px; border-top:1px solid var(--line); co
   .chart { height:84px; }
   input, textarea { font-size:16px; }
 }
+"""
+
+ASK_SCRIPT = """
+<script>
+function askOctoClaw() {
+  var el = document.getElementById("ask");
+  var t = (el && el.value || "").trim();
+  if (!t) return false;
+  var url = "__REPO__" + "/issues/new?title=" + encodeURIComponent(t.split("\\n")[0].slice(0, 80))
+    + "&body=" + encodeURIComponent(t) + "&labels=task";
+  window.open(url, "_blank");
+  el.value = "";
+  return false;
+}
+</script>
 """
 
 NAV = [
@@ -162,6 +182,7 @@ def page(title, body, active="", repo_url="#", base=""):
         f'<a class="{"on" if name == active else ""}" href="{base}{name}">{label}</a>'
         for name, label in NAV
     )
+    ask_script = ASK_SCRIPT.replace("__REPO__", esc(repo_url))
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -176,10 +197,15 @@ def page(title, body, active="", repo_url="#", base=""):
 </head>
 <body>
 <nav><a class="brand" href="{base}index.html">OctoClaw</a>{links}<a href="{esc(repo_url)}">GitHub</a></nav>
+<form class="ask" onsubmit="return askOctoClaw()">
+<input id="ask" placeholder="Ask OctoClaw — a task, or /income 499 gumroad, or /topic ..." aria-label="Ask OctoClaw">
+<button type="submit">Send</button>
+</form>
 <main class="wrap">
 {body}
 <footer><p>Running on <a href="{esc(repo_url)}">OctoClaw</a>. Free tiers only. Built {esc(now())}.</p></footer>
 </main>
+{ask_script}
 </body>
 </html>
 """

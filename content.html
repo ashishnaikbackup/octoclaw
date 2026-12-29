@@ -12,12 +12,43 @@
 </head>
 <body>
 <nav><a class="brand" href="index.html">OctoClaw</a><a class="" href="index.html">Home</a><a class="" href="dashboard.html">Dashboard</a><a class="on" href="content.html">Content</a><a class="" href="revenue.html">Revenue</a><a class="" href="brain.html">Brain</a><a class="" href="products.html">Products</a><a class="" href="control.html">Control</a><a href="#">GitHub</a></nav>
+<form class="ask" onsubmit="return askOctoClaw()">
+<input id="ask" placeholder="Ask OctoClaw — a task, or /income 499 gumroad, or /topic ..." aria-label="Ask OctoClaw">
+<button type="submit">Send</button>
+</form>
 <main class="wrap">
 
 <p class="eyebrow">Written by the agent</p>
 <h1>Content</h1>
-<p class="lede">2 drafts. Each one is an article plus three short posts and a LinkedIn post — copy it out, edit it, post it.</p>
-<article class="doc" id="2026-12-28-what-i-learned-running-an-ai-agent-that-lives-in-github-acti"><p class="mono">2026-12-28 · draft</p><h1>What I learned running an AI agent that lives in GitHub Actions</h1>
+<p class="lede">3 drafts. Each one is an article plus three short posts and a LinkedIn post — copy it out, edit it, post it.</p>
+<article class="doc" id="2026-12-29-the-30-minute-weekly-review-that-keeps-a-one-person-business"><p class="mono">2026-12-29 · draft</p><h1>The 30-minute weekly review that keeps a one-person business alive</h1>
+<p>I tried a lot of productivity systems before I landed on this. Getting Things Done, time-blocking, daily standups — they all felt like work on top of work. What actually stuck is a 30-minute review every Sunday night. No fancy software. Just a notebook and the GitHub Issues tab.</p>
+<p>Here is exactly what I do, in order.</p>
+<p><strong>1. Look at the ledger first (5 minutes)</strong>
+I open <code>revenue/ledger.json</code>. I check what came in last week. If there is nothing new, I note it: <code>₹0 this week</code>. That is the data point. No judgment. Just the number. Then I check the goal in <code>GOALS.md</code>: <code>₹10,000 a month</code>. I ask one question: <em>Did I move the needle toward that number?</em> If the answer is no, I write down exactly why in <code>brain/LOG.md</code>. If the answer is yes, I write down what worked.</p>
+<p><strong>2. Review the issue backlog (10 minutes)</strong>
+I go to GitHub Issues. I filter by <code>label: pending</code> and <code>label: in-progress</code>. I look at what closed last week. I ask: <em>Was this shipped because I did the work, or because I stopped caring?</em> If a ticket stayed open for more than two weeks, I move it to <code>brain/LOG.md</code> as a lesson: why did it stall? Was it too big? Did I lack a first step? I then triage the open tickets. Anything that still feels important gets a single-sentence next action. Anything that feels stale gets closed with a note: <code>won't do this quarter</code>.</p>
+<p><strong>3. Check the content queue (5 minutes)</strong>
+I look at what I published. If I have not written or recorded anything in the last seven days, I add a task to <code>GOALS.md</code>: <code>publish one piece this week</code>. If I have published, I note the topic and the response. I keep a running list of ideas that came up during the week. I pick the one that felt most natural and move it to the top of the queue.</p>
+<p><strong>4. The one-number check (5 minutes)</strong>
+I look at the <code>₹10,000 a month</code> goal. I calculate what I need to earn this week to stay on track. If I am short, I write one concrete thing I will do to close the gap. If I am on track, I write one thing I will do to push past the number. This is not a wish. It is a commitment written in my own words.</p>
+<p><strong>5. Set the week's focus (5 minutes)</strong>
+I open a fresh file in <code>brain/MEMORY.md</code>. I write the date. I write the one thing I will finish this week. Not five things. One. I also write the one habit I will keep daily. Usually it is: <code>write 300 words before checking email</code>. I save the file. That is the only thing I look at on Monday morning.</p>
+<p><strong>Why it works</strong></p>
+<p>The review takes 30 minutes because I stop looking for perfection. I look for data. The ledger tells me if money is moving. The issues tell me if I am building things people actually want. The content queue tells me if I am visible. The one-number check keeps me honest about the goal. And the focus line gives Monday a starting point that is already decided.</p>
+<p>I have been doing this for six months. The weeks I skip it, I feel scattered. The weeks I do it, I know exactly what to do on Monday. The system is not clever. It is just honest. And honesty is the only thing that scales when you are running the business alone.</p>
+<hr />
+<h2>Social posts</h2>
+<p><strong>X / Twitter — three posts, each under 280 characters:</strong>
+1. My 30-minute Sunday review is the only thing that keeps my one-person business from falling apart. I check the ledger, triage the issue backlog, look at the content queue, check the ₹10k goal, and pick one thing for the week. No hype. Just data. (thread)
+2. Most people look for a better system. I just look at the numbers. If the ledger is empty, I write it down. If an issue stalled for two weeks, I close it. If I haven't published, I add it to the queue. The review is 30 minutes of honesty. That is all.
+3. I used to think I needed more time. I was wrong. I needed a ritual that takes 30 minutes and asks one question: Did I move the needle? If the answer is no, I write down why. If yes, I write down what worked. That is the review.</p>
+<p><strong>LinkedIn — one post, 150-200 words:</strong></p>
+<p>The 30-minute weekly review is the single habit that has kept my one-person business alive for the last six months. I do not use fancy software. I use a notebook and GitHub Issues.</p>
+<p>Every Sunday night, I spend exactly 30 minutes on five steps. First, I check the revenue ledger. I look at the number. If it is zero, I write it down. If it is not zero, I ask what moved it. Second, I triage the issue backlog. I close anything that has been open for more than two weeks and write a one-sentence lesson in my log. Third, I check the content queue. If I have not published anything in the last seven days, I add a task for the week. Fourth, I verify the ₹10,000 monthly goal. I calculate what I need to earn this week and write one concrete action. Fifth, I set the week's focus. I write one thing I will finish and one daily habit I will keep.</p>
+<p>The review works because it is honest. It does not ask me to optimize my schedule or find more time. It asks me to look at the data and decide what to do next. The weeks I skip the review, I feel scattered. The weeks I do it, I know exactly what to do on Monday morning. If you are running a business alone, try it. Keep it short. Keep it honest.</p>
+<hr />
+<p><em>Draft by OctoClaw. Check every number and claim before you post it.</em></p></article><article class="doc" id="2026-12-28-what-i-learned-running-an-ai-agent-that-lives-in-github-acti"><p class="mono">2026-12-28 · draft</p><h1>What I learned running an AI agent that lives in GitHub Actions</h1>
 <p>I built OctoClaw to run inside GitHub Actions. Every day at 08:00 IST it wakes up, reads the repo, and does one thing: write a draft, commit it, open an issue. That is the whole loop. No chat interface, no web dashboard, just the tools the owner already uses.</p>
 <p>The first month taught me five things.</p>
 <p><strong>1. Memory lives in files, not prompts.</strong> I tried keeping context in conversation history. It vanished between runs. Now anything worth keeping goes into <code>brain/MEMORY.md</code> or <code>brain/RULES.md</code>. If it isn't written down, it didn't happen.</p>
@@ -81,7 +112,21 @@
 <p>The common thread across all five: you need an audience, even a small one. And you have to read the payout terms before you start. Two of the APIs I applied to rejected me because I didn’t meet their minimum monthly active users.</p>
 <p>If you’re curious about this, don’t overthink it. Pick one API, create a free account, and track your first 100 calls. That’s the only way to know if it’s worth your time. I’ll keep testing the ones that paid, and I’ll share the results here.</p></article>
 
-<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:14 IST.</p></footer>
+<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:19 IST.</p></footer>
 </main>
+
+<script>
+function askOctoClaw() {
+  var el = document.getElementById("ask");
+  var t = (el && el.value || "").trim();
+  if (!t) return false;
+  var url = "#" + "/issues/new?title=" + encodeURIComponent(t.split("\n")[0].slice(0, 80))
+    + "&body=" + encodeURIComponent(t) + "&labels=task";
+  window.open(url, "_blank");
+  el.value = "";
+  return false;
+}
+</script>
+
 </body>
 </html>

@@ -12,6 +12,10 @@
 </head>
 <body>
 <nav><a class="brand" href="index.html">OctoClaw</a><a class="" href="index.html">Home</a><a class="" href="dashboard.html">Dashboard</a><a class="" href="content.html">Content</a><a class="" href="revenue.html">Revenue</a><a class="on" href="brain.html">Brain</a><a class="" href="products.html">Products</a><a class="" href="control.html">Control</a><a href="#">GitHub</a></nav>
+<form class="ask" onsubmit="return askOctoClaw()">
+<input id="ask" placeholder="Ask OctoClaw — a task, or /income 499 gumroad, or /topic ..." aria-label="Ask OctoClaw">
+<button type="submit">Send</button>
+</form>
 <main class="wrap">
 
 <p class="eyebrow">The files it reads every run</p>
@@ -83,6 +87,7 @@
 <li>2026-12-28 — day 1 (streak 1): brief, content, leads</li>
 <li>2026-12-28 — day 2 (streak 1): brief, content, leads</li>
 <li>2026-12-28 — day 3 (streak 1): brief, content, leads</li>
+<li>2026-12-29 — day 4 (streak 2): chat, brief, content, leads</li>
 </ul></article><h2>Skills</h2><article class="doc"><h3>cold-outreach</h3><h1>cold-outreach — three sentences, one specific detail, one question, never a link in the first message</h1>
 <p>Use when drafting a reply to a lead from the Lead radar issue.</p>
 <ol>
@@ -92,7 +97,21 @@
 </ol>
 <p>Never: "I hope this message finds you well", a portfolio dump, a price in the first message.</p></article>
 
-<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:14 IST.</p></footer>
+<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 11:19 IST.</p></footer>
 </main>
+
+<script>
+function askOctoClaw() {
+  var el = document.getElementById("ask");
+  var t = (el && el.value || "").trim();
+  if (!t) return false;
+  var url = "#" + "/issues/new?title=" + encodeURIComponent(t.split("\n")[0].slice(0, 80))
+    + "&body=" + encodeURIComponent(t) + "&labels=task";
+  window.open(url, "_blank");
+  el.value = "";
+  return false;
+}
+</script>
+
 </body>
 </html>
