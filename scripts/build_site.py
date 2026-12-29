@@ -121,7 +121,7 @@ textarea { resize:vertical; min-height:88px; }
 input:focus, textarea:focus { outline:2px solid #bfdbfe; outline-offset:1px; border-color:#93c5fd; }
 button.btn { border:0; cursor:pointer; font:inherit; font-weight:600; }
 .card .btn { margin:0; padding:8px 14px; font-size:14px; }
-article.doc { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:24px; margin:18px 0; content-visibility:auto; contain-intrinsic-size:900px; }
+article.doc { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:24px; margin:18px 0; }
 article.doc h1 { font-size:26px; }
 article.doc pre { background:#fff; border:1px solid var(--line); padding:14px; border-radius:8px; overflow:auto; }
 article.doc code { background:#fff; border:1px solid var(--line); padding:1px 5px; border-radius:4px; font-size:14px; }
@@ -183,6 +183,7 @@ def page(title, body, active="", repo_url="#", base=""):
         for name, label in NAV
     )
     ask_script = ASK_SCRIPT.replace("__REPO__", esc(repo_url))
+    inline_css = " ".join(CSS.split())
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -193,7 +194,7 @@ def page(title, body, active="", repo_url="#", base=""):
 <meta name="description" content="OctoClaw — a personal AI agent that lives in GitHub: daily brief, content drafts, lead radar, self-improvement and a revenue ledger.">
 <title>{esc(title)} — OctoClaw</title>
 <link rel="icon" href="{base}assets/favicon.svg">
-<link rel="stylesheet" href="{base}assets/style.css">
+<style>{inline_css}</style>
 </head>
 <body>
 <nav><a class="brand" href="{base}index.html">OctoClaw</a>{links}<a href="{esc(repo_url)}">GitHub</a></nav>
@@ -435,7 +436,7 @@ def build_dashboard(repo_url, products):
     metrics = read_json("brain/metrics.json", [])
     if not isinstance(metrics, list):
         metrics = []
-    metrics = metrics[-14:]
+    metrics = metrics[-7:]
 
     brief = fetch_latest_issue("brief")
     brief_text = ""
@@ -499,7 +500,7 @@ def build_dashboard(repo_url, products):
         for i in issues
     ) or '<li class="muted">No open issues.</li>'
 
-    log = load_log()[:8]
+    log = load_log()[:6]
     log_html = "".join(f'<li class="mono">{esc(l)}</li>' for l in log) or '<li class="muted">Nothing logged yet.</li>'
 
     drafts = load_drafts()[:4]
