@@ -424,6 +424,7 @@ def build_home(repo_url):
 <li class="card"><h3><a href="content.html">Content</a></h3><p>Every draft it has written, rendered.</p></li>
 <li class="card"><h3><a href="revenue.html">Revenue</a></h3><p>Ledger, goal progress, the playbook.</p></li>
 <li class="card"><h3><a href="brain.html">Brain</a></h3><p>SOUL, USER, RULES, MEMORY, GOALS — what it knows and has learned.</p></li>
+<li class="card"><h3><a href="chat.html">Chat</a></h3><p>Talk to it in the page and read the reply there.</p></li>
 <li class="card"><h3><a href="control.html">Control</a></h3><p>Send a command, log a sale, add a topic, edit the brain — from the page.</p></li>
 </ul>
 </section>
