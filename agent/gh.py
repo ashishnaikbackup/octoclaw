@@ -49,3 +49,18 @@ def find_issue(title):
         if item.get("title") == title:
             return item
     return None
+
+
+def graphql(query, variables=None):
+    r = requests.post(
+        API + "/graphql",
+        headers=_headers(),
+        json={"query": query, "variables": variables or {}},
+        timeout=60,
+    )
+    if r.status_code >= 400:
+        raise RuntimeError(f"GraphQL {r.status_code}: {r.text[:300]}")
+    data = r.json()
+    if data.get("errors"):
+        raise RuntimeError("GraphQL errors: " + str(data["errors"])[:300])
+    return data.get("data") or {}

@@ -180,6 +180,7 @@ NAV = [
     ("revenue.html", "Revenue"),
     ("brain.html", "Brain"),
     ("products.html", "Products"),
+    ("chat.html", "Chat"),
     ("control.html", "Control"),
 ]
 
@@ -892,6 +893,70 @@ def build_chat(repo_url, slug):
     return page("Chat", body, "chat.html", repo_url)
 
 
+def giscus_ids():
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not token or not repo or "/" not in repo:
+        return None
+    owner, name = repo.split("/", 1)
+    hdrs = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "octoclaw"}
+    try:
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}", headers=hdrs)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            repo_id = json.loads(r.read().decode()).get("node_id")
+        query = json.dumps({"query": '{repository(owner:"%s", name:"%s"){discussionCategories(first:20){nodes{id name}}}}' % (owner, name)})
+        req = urllib.request.Request("https://api.github.com/graphql", data=query.encode(), headers=dict(hdrs, **{"Content-Type": "application/json"}))
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode())
+        nodes = (((data.get("data") or {}).get("repository") or {}).get("discussionCategories") or {}).get("nodes") or []
+        if not nodes:
+            return None
+        cat = next((n for n in nodes if n.get("name") == "General"), nodes[0])
+        return {"repo": repo, "repo_id": repo_id, "category": cat.get("name", "General"), "category_id": cat.get("id")}
+    except Exception:
+        return None
+
+
+def giscus_block(ids):
+    if not ids:
+        return """<div class="card"><h3>Two switches and this box goes live</h3>
+<p>1. Settings → General → Features → tick <b>Discussions</b>.<br>
+2. Install the giscus app: <a href="https://github.com/apps/giscus">github.com/apps/giscus</a> → Configure → add this repo.</p>
+<p class="muted">No token is involved: giscus signs you in with GitHub. The next publish run picks the discussion category up on its own and the comment box appears right here.</p></div>"""
+    return f"""<div class="giscus"></div>
+<script src="https://giscus.app/client.js"
+        data-repo="{esc(ids['repo'])}"
+        data-repo-id="{esc(ids['repo_id'])}"
+        data-category="{esc(ids['category'])}"
+        data-category-id="{esc(ids['category_id'])}"
+        data-mapping="specific"
+        data-term="octoclaw-chat"
+        data-strict="0"
+        data-reactions-enabled="0"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="light"
+        data-lang="en"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async>
+</script>"""
+
+
+CHAT_BODY = """
+<p class="eyebrow">Talk to it here</p>
+<h1>Chat</h1>
+<p class="lede">Type below and press Comment. GitHub signs you in — no token, nothing stored in this browser. The agent answers in the same thread, usually within a minute, and every exchange is copied to the dashboard under Last conversations.</p>
+__GISCUS__
+<p class="muted">Commands work here too: <code>/income 499 gumroad</code>, <code>/rule ...</code>, <code>/remember ...</code>, <code>/goal 20000</code>, <code>/skill name: how</code>, <code>/topic ...</code></p>
+"""
+
+
+def build_chat(repo_url, ids):
+    body = CHAT_BODY.replace("__GISCUS__", giscus_block(ids))
+    return page("Chat", body, "chat.html", repo_url)
+
+
 def build_products(repo_url, products):
     cards = "\n".join(product_card(p) for p in products)
     if not cards:
@@ -948,6 +1013,7 @@ def main():
         "brain.html": build_brain(repo_url),
         "products.html": build_products(repo_url, products),
         "control.html": build_control(repo_url),
+        "chat.html": build_chat(repo_url, giscus_ids()),
     }
 
     for name, html_text in pages.items():

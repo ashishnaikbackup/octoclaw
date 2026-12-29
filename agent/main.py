@@ -15,6 +15,7 @@ TASKS = {
     "revenue": "agent.tasks.revenue",
     "improve": "agent.tasks.improve",
     "reflect": "agent.tasks.reflect",
+    "discuss": "agent.tasks.discuss",
 }
 
 GROUPS = {
