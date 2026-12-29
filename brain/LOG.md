@@ -15,3 +15,5 @@ One line per task run. The weekly self-improvement task reads this file.
 - 2026-12-28 17:41 IST — leads: posted 8 leads
 - 2026-12-29 10:56 IST — chat: replied on #5 — /topic what I learned building OctoClaw
 - 2026-12-29 11:15 IST — brief: sent (4 open loops, month INR 0)
+- 2026-12-29 11:16 IST — content: drafted 'The 30-minute weekly review that keeps a one-person business alive' -> content/drafts/2026-12-29-the-30-minute-weekly-review-that-keeps-a-one-person-business.md
+- 2026-12-29 11:16 IST — leads: posted 8 leads
