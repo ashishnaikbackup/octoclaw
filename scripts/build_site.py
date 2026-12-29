@@ -62,13 +62,15 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect w
 CSS = """
 :root { --bg:#0b0f14; --card:#121821; --line:#1f2a37; --text:#e6edf3; --muted:#8b98a5; --accent:#7ee787; --accent2:#79c0ff; }
 * { box-sizing:border-box; }
-body { margin:0; background:radial-gradient(1100px 520px at 50% -220px, #12202c 0%, var(--bg) 62%) no-repeat, var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
 a { color:var(--accent2); }
 .wrap { max-width:960px; margin:0 auto; padding:40px 24px 72px; }
-nav { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); background:#0d1219; position:sticky; top:0; z-index:5; }
+nav { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:#0d1219; position:sticky; top:0; z-index:5; }
 nav .brand { font-weight:700; color:var(--text); text-decoration:none; margin-right:8px; }
 nav a { text-decoration:none; color:var(--muted); font-size:14px; }
-nav a.on, nav a:hover { color:var(--accent); }
+nav a.on { color:var(--accent); }
+nav .brand::before { content:""; display:inline-block; width:9px; height:9px; border-radius:3px; background:var(--accent); margin-right:8px; }
 h1 { font-size:clamp(28px,5vw,44px); line-height:1.12; margin:8px 0 12px; letter-spacing:-.02em; }
 h2 { font-size:22px; margin:40px 0 12px; letter-spacing:-.01em; }
 h3 { font-size:17px; margin:0 0 6px; }
@@ -77,10 +79,7 @@ p { margin:0 0 12px; }
 .lede { color:var(--muted); font-size:19px; max-width:640px; }
 .muted { color:var(--muted); }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; padding:0; list-style:none; margin:0; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; transition:border-color .15s ease, transform .15s ease; }
-.card:hover { border-color:#2f4256; transform:translateY(-1px); }
-.pill { display:inline-block; padding:4px 12px; border-radius:99px; background:#12241b; border:1px solid #1f3a2a; color:var(--accent); font-size:13px; margin:0 0 10px; }
-nav .brand::before { content:""; display:inline-block; width:9px; height:9px; border-radius:3px; background:var(--accent); margin-right:8px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
 .card p { color:var(--muted); font-size:14px; margin:0 0 10px; }
 .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
 .stat .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
@@ -89,7 +88,6 @@ nav .brand::before { content:""; display:inline-block; width:9px; height:9px; bo
 .bar { height:8px; background:#1c2634; border-radius:99px; overflow:hidden; margin:10px 0 4px; }
 .bar > span { display:block; height:100%; background:var(--accent); }
 .btn, .buy { display:inline-block; margin-top:14px; padding:10px 18px; border-radius:8px; background:var(--accent); color:#08110a; font-weight:600; text-decoration:none; }
-.btn:hover, .buy:hover { filter:brightness(1.1); }
 .card .buy { font-size:14px; padding:6px 12px; margin:0; }
 .soon { color:var(--muted); font-size:14px; }
 ul.list { list-style:none; padding:0; margin:0; }
@@ -98,22 +96,44 @@ ul.list li:last-child { border-bottom:0; }
 .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); }
 .chart { display:flex; align-items:flex-end; gap:6px; height:120px; margin:14px 0 4px; }
 .chart .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; }
-.chart .b span { display:block; width:100%; background:linear-gradient(180deg,#7ee787,#3fb950); border-radius:4px 4px 0 0; min-height:3px; }
+.chart .b span { display:block; width:100%; background:#3fb950; border-radius:4px 4px 0 0; min-height:3px; }
 .chart .b em { font-style:normal; font-size:10px; color:var(--muted); }
+.move { background:#12241b; border:1px solid #1f3a2a; border-radius:12px; padding:18px 20px; margin:14px 0; }
+.move p:last-child { margin-bottom:0; }
 input, textarea { width:100%; background:#0d1219; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font:inherit; font-size:15px; margin:0 0 10px; }
 textarea { resize:vertical; min-height:88px; }
 input:focus, textarea:focus { outline:2px solid #2f4256; outline-offset:1px; }
 button.btn { border:0; cursor:pointer; font:inherit; font-weight:600; }
 .card .btn { margin:0; padding:8px 14px; font-size:14px; }
-.move { background:linear-gradient(180deg,#12241b,#121821); border:1px solid #1f3a2a; border-radius:12px; padding:18px 20px; margin:14px 0; }
-.move p:last-child { margin-bottom:0; }
-article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; }
+article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; content-visibility:auto; contain-intrinsic-size:900px; }
 article.doc h1 { font-size:28px; }
 article.doc pre { background:#0d1219; padding:14px; border-radius:10px; overflow:auto; }
 article.doc code { background:#0d1219; padding:2px 5px; border-radius:4px; font-size:14px; }
 article.doc table { border-collapse:collapse; width:100%; font-size:14px; }
 article.doc th, article.doc td { border:1px solid var(--line); padding:6px 10px; text-align:left; }
 footer { margin-top:80px; padding-top:22px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+@media (hover:hover) {
+  .card { transition:border-color .15s ease, transform .15s ease; }
+  .card:hover { border-color:#2f4256; transform:translateY(-1px); }
+  nav a:hover, .card a:hover { color:var(--accent); }
+  .btn:hover, .buy:hover { filter:brightness(1.1); }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+@media (max-width:640px) {
+  .wrap { padding:24px 16px 56px; }
+  h1 { font-size:28px; }
+  h2 { font-size:20px; margin:30px 0 10px; }
+  .lede { font-size:17px; }
+  nav { flex-wrap:nowrap; overflow-x:auto; gap:16px; padding:10px 16px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav a { white-space:nowrap; flex:0 0 auto; }
+  .grid { grid-template-columns:1fr; gap:10px; }
+  .stat .value { font-size:24px; }
+  .card { padding:14px; }
+  article.doc { padding:16px; }
+  .chart { height:88px; }
+  input, textarea { font-size:16px; }
+}
 """
 
 NAV = [
@@ -137,6 +157,9 @@ def page(title, body, active="", repo_url="#", base=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="OctoClaw — a personal AI agent that lives in GitHub: daily brief, content drafts, lead radar, self-improvement and a revenue ledger.">
 <title>{esc(title)} — OctoClaw</title>
 <link rel="icon" href="{base}assets/favicon.svg">
 <link rel="stylesheet" href="{base}assets/style.css">
@@ -402,7 +425,7 @@ def build_dashboard(repo_url, products):
         for i in issues
     ) or '<li class="muted">No open issues.</li>'
 
-    log = load_log()[:12]
+    log = load_log()[:8]
     log_html = "".join(f'<li class="mono">{esc(l)}</li>' for l in log) or '<li class="muted">Nothing logged yet.</li>'
 
     drafts = load_drafts()[:4]
@@ -419,7 +442,7 @@ def build_dashboard(repo_url, products):
     rules = read("brain/RULES.md").split("## Learned rules")[-1].strip()
     rules_html = md_to_html(rules) if rules else "<p class='muted'>Nothing learned yet.</p>"
 
-    mem_lines = [l for l in read("brain/MEMORY.md").splitlines() if l.startswith("- ")][-8:]
+    mem_lines = [l for l in read("brain/MEMORY.md").splitlines() if l.startswith("- ")][-6:]
     mem_html = "".join(f'<li class="mono">{esc(l[2:])}</li>' for l in mem_lines) or "<li class='muted'>Empty.</li>"
 
     body = f"""
