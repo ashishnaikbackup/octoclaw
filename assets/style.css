@@ -52,6 +52,13 @@ ul.list li:last-child { border-bottom:0; }
 .ask input { margin:0; flex:1; min-width:0; }
 .ask button { border:0; border-radius:8px; background:var(--text); color:#fff; font:inherit; font-weight:600; font-size:14px; padding:0 16px; cursor:pointer; }
 .ask button:hover { opacity:.85; }
+.thread { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+.turn { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:15px; }
+.turn.you { background:var(--panel); }
+.turn.bot { background:#f6fbf7; border-color:#d7ecd9; }
+.turn .who { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:4px; }
+.turn p { margin:0 0 8px; }
+.turn p:last-child { margin-bottom:0; }
 .pill { display:inline-block; padding:3px 10px; border-radius:99px; background:#f1f5f9; color:var(--muted); font-size:13px; margin:0 0 10px; }
 .move { background:#f6fbf7; border:1px solid #d7ecd9; border-radius:10px; padding:18px 20px; margin:14px 0; }
 .move p:last-child { margin-bottom:0; }

@@ -113,6 +113,13 @@ ul.list li:last-child { border-bottom:0; }
 .ask input { margin:0; flex:1; min-width:0; }
 .ask button { border:0; border-radius:8px; background:var(--text); color:#fff; font:inherit; font-weight:600; font-size:14px; padding:0 16px; cursor:pointer; }
 .ask button:hover { opacity:.85; }
+.thread { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+.turn { border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:15px; }
+.turn.you { background:var(--panel); }
+.turn.bot { background:#f6fbf7; border-color:#d7ecd9; }
+.turn .who { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:4px; }
+.turn p { margin:0 0 8px; }
+.turn p:last-child { margin-bottom:0; }
 .pill { display:inline-block; padding:3px 10px; border-radius:99px; background:#f1f5f9; color:var(--muted); font-size:13px; margin:0 0 10px; }
 .move { background:#f6fbf7; border:1px solid #d7ecd9; border-radius:10px; padding:18px 20px; margin:14px 0; }
 .move p:last-child { margin-bottom:0; }
@@ -157,10 +164,7 @@ function askOctoClaw() {
   var el = document.getElementById("ask");
   var t = (el && el.value || "").trim();
   if (!t) return false;
-  var url = "__REPO__" + "/issues/new?title=" + encodeURIComponent(t.split("\\n")[0].slice(0, 80))
-    + "&body=" + encodeURIComponent(t) + "&labels=task";
-  window.open(url, "_blank");
-  el.value = "";
+  window.location.href = "__BASE__chat.html?q=" + encodeURIComponent(t);
   return false;
 }
 </script>
@@ -173,6 +177,7 @@ NAV = [
     ("revenue.html", "Revenue"),
     ("brain.html", "Brain"),
     ("products.html", "Products"),
+    ("chat.html", "Chat"),
     ("control.html", "Control"),
 ]
 
@@ -182,7 +187,7 @@ def page(title, body, active="", repo_url="#", base=""):
         f'<a class="{"on" if name == active else ""}" href="{base}{name}">{label}</a>'
         for name, label in NAV
     )
-    ask_script = ASK_SCRIPT.replace("__REPO__", esc(repo_url))
+    ask_script = ASK_SCRIPT.replace("__BASE__", base)
     inline_css = " ".join(CSS.split())
     return f"""<!doctype html>
 <html lang="en">
@@ -753,6 +758,125 @@ def build_control(repo_url):
     return page("Control", CONTROL_BODY.replace("__REPO__", repo_url), "control.html", repo_url)
 
 
+CHAT_BODY = r"""
+<p class="eyebrow">Talk to it here</p>
+<h1>Chat</h1>
+<p class="lede">Type, send, read the reply on this page. The page writes to your repo's Issues with a token that lives only in this browser.</p>
+
+<div id="connect" class="card" style="display:none">
+<h3>Connect this browser once</h3>
+<p>GitHub Pages is static, so the page needs a key of yours to post for you. Make a fine-grained token: open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a>, pick <b>Only select repositories</b> → <b>__SLUG__</b>, set <b>Permissions → Issues → Read and write</b>, Generate, paste it here. It stays in this browser's localStorage — never in the repo.</p>
+<input id="tok" type="password" placeholder="github_pat_..." autocomplete="off">
+<button class="btn" onclick="saveToken()">Save token</button>
+</div>
+
+<div id="composer">
+<textarea id="msg" rows="3" placeholder="Ask anything, or /income 499 gumroad"></textarea>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button class="btn" style="margin:0" onclick="send()">Send</button>
+<span id="state" class="muted"></span>
+</div>
+</div>
+
+<h2>Thread</h2>
+<div id="thread" class="thread"></div>
+<p class="muted"><a href="#" onclick="forget();return false">Forget the token</a> · <a href="control.html">Control page</a> · <a href="__REPO__/issues">issues on GitHub</a></p>
+
+<script>
+const API = "https://api.github.com/repos/__SLUG__";
+const KEY = "octoclaw_token";
+const LOGKEY = "octoclaw_chat";
+let history = [];
+
+function el(id) { return document.getElementById(id); }
+function getToken() { return localStorage.getItem(KEY) || ""; }
+function hdr() { return {"Authorization": "Bearer " + getToken(), "Accept": "application/vnd.github+json", "Content-Type": "application/json"}; }
+function save() { try { localStorage.setItem(LOGKEY, JSON.stringify(history.slice(-20))); } catch (e) {} }
+function load() { try { history = JSON.parse(localStorage.getItem(LOGKEY) || "[]"); } catch (e) { history = []; } }
+
+function md(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+    .replace(/\n/g, "<br>");
+}
+
+function render() {
+  var t = el("thread");
+  if (!history.length) { t.innerHTML = '<p class="muted">Nothing yet. Ask something above.</p>'; return; }
+  t.innerHTML = history.map(function (turn) {
+    var bot = turn.a
+      ? '<div class="turn bot"><div class="who">OctoClaw' + (turn.n ? ' · issue #' + turn.n : '') + '</div><p>' + md(turn.a) + '</p></div>'
+      : '<div class="turn bot"><div class="who">OctoClaw</div><p class="muted">' + (turn.n ? 'issue #' + turn.n + ' — waiting for the reply…' : 'sending…') + '</p></div>';
+    return '<div class="turn you"><div class="who">You</div><p>' + md(turn.q) + '</p></div>' + bot;
+  }).join("");
+}
+
+function refresh() {
+  var has = !!getToken();
+  el("connect").style.display = has ? "none" : "block";
+  el("state").textContent = has ? "" : "Not connected yet — add a token above.";
+}
+
+function saveToken() {
+  var t = (el("tok").value || "").trim();
+  if (!t) return;
+  localStorage.setItem(KEY, t);
+  el("tok").value = "";
+  refresh();
+  el("state").textContent = "Connected.";
+}
+
+function forget() { localStorage.removeItem(KEY); refresh(); }
+
+async function send() {
+  var box = el("msg");
+  var text = (box.value || "").trim();
+  if (!text) return;
+  if (!getToken()) { el("state").textContent = "Connect this browser first — see the box above."; return; }
+  box.value = "";
+  var turn = {q: text, a: null, n: null};
+  history.push(turn); save(); render();
+  el("state").textContent = "Sending…";
+  try {
+    var r = await fetch(API + "/issues", {method: "POST", headers: hdr(), body: JSON.stringify({title: text.split("\n")[0].slice(0, 80), body: text, labels: ["task"]})});
+    if (!r.ok) throw new Error("GitHub " + r.status + (r.status === 403 ? " — the token needs Issues: read and write" : ""));
+    var issue = await r.json();
+    turn.n = issue.number; save(); render();
+    el("state").textContent = "Sent as issue #" + issue.number + " — waiting for the reply…";
+    for (var i = 0; i < 30; i++) {
+      await new Promise(function (res) { setTimeout(res, 4000); });
+      var c = await fetch(API + "/issues/" + issue.number + "/comments", {headers: hdr()});
+      if (!c.ok) continue;
+      var list = await c.json();
+      if (list.length) {
+        turn.a = list[list.length - 1].body; save(); render();
+        el("state").textContent = "Replied — issue #" + issue.number;
+        return;
+      }
+    }
+    el("state").textContent = "Still waiting — the run may be queued. It is open as issue #" + issue.number + ".";
+  } catch (e) {
+    el("state").textContent = String(e.message || e);
+  }
+}
+
+load(); render(); refresh();
+(function () {
+  var q = new URLSearchParams(location.search).get("q");
+  if (q) { el("msg").value = q; if (getToken()) send(); else el("state").textContent = "Connect this browser, then press Send."; }
+})();
+</script>
+"""
+
+
+def build_chat(repo_url, slug):
+    body = CHAT_BODY.replace("__SLUG__", slug).replace("__REPO__", repo_url)
+    return page("Chat", body, "chat.html", repo_url)
+
+
 def build_products(repo_url, products):
     cards = "\n".join(product_card(p) for p in products)
     if not cards:
@@ -789,6 +913,8 @@ def main():
     if not repo_url:
         repo_url = "#"
 
+    slug = os.environ.get("GITHUB_REPOSITORY") or repo_url.replace("https://github.com/", "").strip("/")
+
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, "assets"))
@@ -807,6 +933,7 @@ def main():
         "brain.html": build_brain(repo_url),
         "products.html": build_products(repo_url, products),
         "control.html": build_control(repo_url),
+        "chat.html": build_chat(repo_url, slug),
     }
 
     for name, html_text in pages.items():
