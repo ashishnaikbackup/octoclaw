@@ -29,6 +29,7 @@ A GitHub-native take on the OpenClaw "AI chief of staff" setup (Dr Rushindra Sin
 | `revenue.html` | the ledger, goal progress, the last weekly report, the playbook |
 | `brain.html` | SOUL, USER, GOALS, RULES, MEMORY, skills — the files it reads every run |
 | `products.html` | product cards from `revenue/products/` |
+| `control.html` | send the agent a message, run `/income`, `/goal`, `/rule`, `/remember`, `/skill`, `/topic`, and jump to the files it reads and the workflows |
 
 ## Talk to it (Issues = the chat)
 
@@ -40,6 +41,7 @@ Comment on any issue:
 - `/income 499 gumroad starter kit` — logged in the ledger, totals updated
 - `/goal 20000` — sets this month's revenue target
 - `/skill cold-outreach: three sentences, one question` — saves a reusable procedure into `skills/`, which the agent reads on every run
+- `/topic what I learned this week` — adds a line to `content/queue.md`
 
 Open an issue labelled `task` and the title + body become a job.
 

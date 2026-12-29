@@ -39,6 +39,11 @@ ul.list li:last-child { border-bottom:0; }
 .chart .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; }
 .chart .b span { display:block; width:100%; background:linear-gradient(180deg,#7ee787,#3fb950); border-radius:4px 4px 0 0; min-height:3px; }
 .chart .b em { font-style:normal; font-size:10px; color:var(--muted); }
+input, textarea { width:100%; background:#0d1219; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font:inherit; font-size:15px; margin:0 0 10px; }
+textarea { resize:vertical; min-height:88px; }
+input:focus, textarea:focus { outline:2px solid #2f4256; outline-offset:1px; }
+button.btn { border:0; cursor:pointer; font:inherit; font-weight:600; }
+.card .btn { margin:0; padding:8px 14px; font-size:14px; }
 .move { background:linear-gradient(180deg,#12241b,#121821); border:1px solid #1f3a2a; border-radius:12px; padding:18px 20px; margin:14px 0; }
 .move p:last-child { margin-bottom:0; }
 article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; }

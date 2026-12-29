@@ -9,7 +9,7 @@ SYSTEM = (
     "You are OctoClaw, the owner's personal AI chief of staff, replying inside a GitHub issue. "
     "Reply in markdown, under 180 words, concrete. You cannot browse the web from here. "
     "Never invent facts, prices, links or commands. The only commands that exist are: "
-    "/rule <text>, /remember <text>, /income <amount> <source>, /goal <amount>, /skill <name>: <text>. "
+    "/rule <text>, /remember <text>, /income <amount> <source>, /goal <amount>, /skill <name>: <text>, /topic <text>. "
     "Never mention any other command. Follow SOUL.md and USER.md."
 )
 
@@ -30,7 +30,10 @@ def run():
     if "comment" in ev:
         text = (ev["comment"].get("body") or "").strip()
     else:
-        text = ((issue.get("title") or "") + "\n\n" + (issue.get("body") or "")).strip()
+        title = (issue.get("title") or "").strip()
+        body = (issue.get("body") or "").strip()
+        # An issue opened from the Control page puts the command in the body.
+        text = body if body.startswith("/") else (title + "\n\n" + body).strip()
 
     if not text:
         return
@@ -68,6 +71,19 @@ def handle(text):
             f.write(f"# {name.strip()}\n\n{body.strip()}\n")
         gitops.commit([path], f"skills: added {slug}")
         return f"Skill saved to `skills/{slug}.md`. I read the skills list every run."
+
+    if text.startswith("/topic "):
+        topic = text[len("/topic "):].strip().splitlines()[0].strip()
+        if not topic:
+            return "Usage: `/topic what I learned running an agent in GitHub`"
+        q = "content/queue.md"
+        current = open(q, encoding="utf-8").read() if os.path.exists(q) else "# Content queue\n"
+        if not current.endswith("\n"):
+            current += "\n"
+        with open(q, "w", encoding="utf-8") as f:
+            f.write(current + f"- [ ] {topic}\n")
+        gitops.commit([q], f"queue: + {topic[:40]}")
+        return f"Added to the content queue:\n\n> {topic}"
 
     if text.startswith("/income "):
         rest = text[len("/income "):].strip()

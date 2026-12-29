@@ -100,6 +100,11 @@ ul.list li:last-child { border-bottom:0; }
 .chart .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; }
 .chart .b span { display:block; width:100%; background:linear-gradient(180deg,#7ee787,#3fb950); border-radius:4px 4px 0 0; min-height:3px; }
 .chart .b em { font-style:normal; font-size:10px; color:var(--muted); }
+input, textarea { width:100%; background:#0d1219; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px 12px; font:inherit; font-size:15px; margin:0 0 10px; }
+textarea { resize:vertical; min-height:88px; }
+input:focus, textarea:focus { outline:2px solid #2f4256; outline-offset:1px; }
+button.btn { border:0; cursor:pointer; font:inherit; font-weight:600; }
+.card .btn { margin:0; padding:8px 14px; font-size:14px; }
 .move { background:linear-gradient(180deg,#12241b,#121821); border:1px solid #1f3a2a; border-radius:12px; padding:18px 20px; margin:14px 0; }
 .move p:last-child { margin-bottom:0; }
 article.doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; }
@@ -118,6 +123,7 @@ NAV = [
     ("revenue.html", "Revenue"),
     ("brain.html", "Brain"),
     ("products.html", "Products"),
+    ("control.html", "Control"),
 ]
 
 
@@ -344,6 +350,7 @@ def build_home(repo_url):
 <li class="card"><h3><a href="content.html">Content</a></h3><p>Every draft it has written, rendered.</p></li>
 <li class="card"><h3><a href="revenue.html">Revenue</a></h3><p>Ledger, goal progress, the playbook.</p></li>
 <li class="card"><h3><a href="brain.html">Brain</a></h3><p>SOUL, USER, RULES, MEMORY, GOALS — what it knows and has learned.</p></li>
+<li class="card"><h3><a href="control.html">Control</a></h3><p>Send a command, log a sale, add a topic, edit the brain — from the page.</p></li>
 </ul>
 </section>
 """,
@@ -574,6 +581,70 @@ def product_card(p):
     )
 
 
+CONTROL_BODY = """
+<p class="eyebrow">Do it from the page</p>
+<h1>Control</h1>
+<p class="lede">GitHub Pages is static, so every button here opens a prefilled GitHub issue on your repo. You press <b>Submit</b> and the agent answers within a minute. Nothing is stored anywhere else.</p>
+
+<h2>Say something to OctoClaw</h2>
+<div class="card">
+<textarea id="say" rows="3" placeholder="Ask anything, or give it a job..."></textarea>
+<button class="btn" onclick="say()">Send as an issue</button>
+</div>
+
+<h2>Quick commands</h2>
+<div class="grid">
+<div class="card"><h3>/income</h3><p>Log a sale into the ledger.</p><input id="inc-amt" type="number" placeholder="499"><input id="inc-src" placeholder="gumroad starter kit"><button class="btn" onclick="income()">Log it</button></div>
+<div class="card"><h3>/goal</h3><p>Set this month's target.</p><input id="goal-amt" type="number" placeholder="20000"><button class="btn" onclick="goal()">Set goal</button></div>
+<div class="card"><h3>/rule</h3><p>A lesson it must never forget.</p><input id="rule-txt" placeholder="Never pitch before 9am IST"><button class="btn" onclick="rule()">Save rule</button></div>
+<div class="card"><h3>/remember</h3><p>A fact about you or the work.</p><input id="mem-txt" placeholder="I shipped the kit on Gumroad"><button class="btn" onclick="remember()">Remember</button></div>
+<div class="card"><h3>/skill</h3><p>A procedure it can reuse.</p><input id="skill-name" placeholder="cold-outreach"><input id="skill-txt" placeholder="Three sentences, one question"><button class="btn" onclick="skill()">Save skill</button></div>
+<div class="card"><h3>/topic</h3><p>Add to the content queue.</p><input id="topic-txt" placeholder="What I learned this week"><button class="btn" onclick="topic()">Queue it</button></div>
+</div>
+
+<h2>Edit the files it reads</h2>
+<ul class="list">
+<li><a href="__REPO__/edit/main/brain/USER.md">brain/USER.md</a> — who it works for</li>
+<li><a href="__REPO__/edit/main/brain/GOALS.md">brain/GOALS.md</a> — the scoreboard</li>
+<li><a href="__REPO__/edit/main/brain/RULES.md">brain/RULES.md</a> — what it has learned</li>
+<li><a href="__REPO__/edit/main/revenue/ledger.json">revenue/ledger.json</a> — the ledger and the goal</li>
+<li><a href="__REPO__/edit/main/revenue/products/agent-starter-kit.md">revenue/products/agent-starter-kit.md</a> — the product and its checkout link</li>
+<li><a href="__REPO__/edit/main/content/queue.md">content/queue.md</a> — the content queue</li>
+</ul>
+
+<h2>Run something now</h2>
+<ul class="list">
+<li><a href="__REPO__/actions/workflows/daily.yml">daily</a> — brief, content, lead radar, reflect</li>
+<li><a href="__REPO__/actions/workflows/improve.yml">self-improve</a> — read its log, write rules, revenue report</li>
+<li><a href="__REPO__/actions/workflows/publish.yml">publish</a> — rebuild this site</li>
+<li><a href="__REPO__/actions">all runs</a></li>
+</ul>
+
+<script>
+const REPO = "__REPO__";
+function openIssue(title, body, labels) {
+  const url = REPO + "/issues/new?title=" + encodeURIComponent(title.slice(0, 90))
+    + "&body=" + encodeURIComponent(body)
+    + "&labels=" + encodeURIComponent(labels || "task");
+  window.open(url, "_blank");
+}
+function v(id) { const e = document.getElementById(id); return e ? (e.value || "").trim() : ""; }
+function say() { const t = v("say"); if (t) openIssue(t.split("\\n")[0].slice(0, 70), t, "task"); }
+function cmd(text) { if (text) openIssue(text, text, "task"); }
+function income() { const a = v("inc-amt"); if (a) cmd("/income " + a + " " + (v("inc-src") || "unspecified")); }
+function goal() { const a = v("goal-amt"); if (a) cmd("/goal " + a); }
+function rule() { const t = v("rule-txt"); if (t) cmd("/rule " + t); }
+function remember() { const t = v("mem-txt"); if (t) cmd("/remember " + t); }
+function skill() { const n = v("skill-name"); const t = v("skill-txt"); if (n && t) cmd("/skill " + n + ": " + t); }
+function topic() { const t = v("topic-txt"); if (t) cmd("/topic " + t); }
+</script>
+"""
+
+
+def build_control(repo_url):
+    return page("Control", CONTROL_BODY.replace("__REPO__", repo_url), "control.html", repo_url)
+
+
 def build_products(repo_url, products):
     cards = "\n".join(product_card(p) for p in products)
     if not cards:
@@ -627,6 +698,7 @@ def main():
         "revenue.html": build_revenue(repo_url),
         "brain.html": build_brain(repo_url),
         "products.html": build_products(repo_url, products),
+        "control.html": build_control(repo_url),
     }
 
     for name, html_text in pages.items():

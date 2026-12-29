@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control — OctoClaw</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav><a class="brand" href="index.html">OctoClaw</a><a class="" href="index.html">Home</a><a class="" href="dashboard.html">Dashboard</a><a class="" href="content.html">Content</a><a class="" href="revenue.html">Revenue</a><a class="" href="brain.html">Brain</a><a class="" href="products.html">Products</a><a class="on" href="control.html">Control</a><a href="#">GitHub</a></nav>
+<main class="wrap">
+
+<p class="eyebrow">Do it from the page</p>
+<h1>Control</h1>
+<p class="lede">GitHub Pages is static, so every button here opens a prefilled GitHub issue on your repo. You press <b>Submit</b> and the agent answers within a minute. Nothing is stored anywhere else.</p>
+
+<h2>Say something to OctoClaw</h2>
+<div class="card">
+<textarea id="say" rows="3" placeholder="Ask anything, or give it a job..."></textarea>
+<button class="btn" onclick="say()">Send as an issue</button>
+</div>
+
+<h2>Quick commands</h2>
+<div class="grid">
+<div class="card"><h3>/income</h3><p>Log a sale into the ledger.</p><input id="inc-amt" type="number" placeholder="499"><input id="inc-src" placeholder="gumroad starter kit"><button class="btn" onclick="income()">Log it</button></div>
+<div class="card"><h3>/goal</h3><p>Set this month's target.</p><input id="goal-amt" type="number" placeholder="20000"><button class="btn" onclick="goal()">Set goal</button></div>
+<div class="card"><h3>/rule</h3><p>A lesson it must never forget.</p><input id="rule-txt" placeholder="Never pitch before 9am IST"><button class="btn" onclick="rule()">Save rule</button></div>
+<div class="card"><h3>/remember</h3><p>A fact about you or the work.</p><input id="mem-txt" placeholder="I shipped the kit on Gumroad"><button class="btn" onclick="remember()">Remember</button></div>
+<div class="card"><h3>/skill</h3><p>A procedure it can reuse.</p><input id="skill-name" placeholder="cold-outreach"><input id="skill-txt" placeholder="Three sentences, one question"><button class="btn" onclick="skill()">Save skill</button></div>
+<div class="card"><h3>/topic</h3><p>Add to the content queue.</p><input id="topic-txt" placeholder="What I learned this week"><button class="btn" onclick="topic()">Queue it</button></div>
+</div>
+
+<h2>Edit the files it reads</h2>
+<ul class="list">
+<li><a href="#/edit/main/brain/USER.md">brain/USER.md</a> — who it works for</li>
+<li><a href="#/edit/main/brain/GOALS.md">brain/GOALS.md</a> — the scoreboard</li>
+<li><a href="#/edit/main/brain/RULES.md">brain/RULES.md</a> — what it has learned</li>
+<li><a href="#/edit/main/revenue/ledger.json">revenue/ledger.json</a> — the ledger and the goal</li>
+<li><a href="#/edit/main/revenue/products/agent-starter-kit.md">revenue/products/agent-starter-kit.md</a> — the product and its checkout link</li>
+<li><a href="#/edit/main/content/queue.md">content/queue.md</a> — the content queue</li>
+</ul>
+
+<h2>Run something now</h2>
+<ul class="list">
+<li><a href="#/actions/workflows/daily.yml">daily</a> — brief, content, lead radar, reflect</li>
+<li><a href="#/actions/workflows/improve.yml">self-improve</a> — read its log, write rules, revenue report</li>
+<li><a href="#/actions/workflows/publish.yml">publish</a> — rebuild this site</li>
+<li><a href="#/actions">all runs</a></li>
+</ul>
+
+<script>
+const REPO = "#";
+function openIssue(title, body, labels) {
+  const url = REPO + "/issues/new?title=" + encodeURIComponent(title.slice(0, 90))
+    + "&body=" + encodeURIComponent(body)
+    + "&labels=" + encodeURIComponent(labels || "task");
+  window.open(url, "_blank");
+}
+function v(id) { const e = document.getElementById(id); return e ? (e.value || "").trim() : ""; }
+function say() { const t = v("say"); if (t) openIssue(t.split("\n")[0].slice(0, 70), t, "task"); }
+function cmd(text) { if (text) openIssue(text, text, "task"); }
+function income() { const a = v("inc-amt"); if (a) cmd("/income " + a + " " + (v("inc-src") || "unspecified")); }
+function goal() { const a = v("goal-amt"); if (a) cmd("/goal " + a); }
+function rule() { const t = v("rule-txt"); if (t) cmd("/rule " + t); }
+function remember() { const t = v("mem-txt"); if (t) cmd("/remember " + t); }
+function skill() { const n = v("skill-name"); const t = v("skill-txt"); if (n && t) cmd("/skill " + n + ": " + t); }
+function topic() { const t = v("topic-txt"); if (t) cmd("/topic " + t); }
+</script>
+
+<footer><p>Running on <a href="#">OctoClaw</a>. Free tiers only. Built 29 Dec 2026, 10:56 IST.</p></footer>
+</main>
+</body>
+</html>
