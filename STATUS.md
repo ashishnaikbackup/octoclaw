@@ -16,7 +16,7 @@ _Last updated 2026-12-29._
 `https://ashishnaikbackup.github.io/octoclaw/` — Home · Dashboard · Content · Revenue · Brain · Products · Control
 
 - **Dashboard** — day, streak, money vs goal, today's one move, drafts-per-day and revenue-per-day charts, open loops, activity, skills, learned rules, memory.
-- **Chat** — type in the page and read the reply in the page. Uses GitHub Discussions through the giscus widget: you sign in with GitHub, no token. Needs Discussions enabled and the giscus app installed on the repo once; the workflow `discuss` answers there.
+- **Chat** — type in the page and read the reply in the page. Uses GitHub Discussions through the free giscus widget: you sign in with GitHub, nothing to paste. Needs Discussions enabled and the giscus app installed on the repo once; the workflow `discuss` answers there.
 - **Control** — run any command, jump to the files it reads, open the workflows. Every button opens a prefilled GitHub issue; you press Submit.
 - Built by `scripts/build_site.py` from the repo at every push. No server, no database, no keys.
 

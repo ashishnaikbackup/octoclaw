@@ -29,7 +29,7 @@ A GitHub-native take on the OpenClaw "AI chief of staff" setup (Dr Rushindra Sin
 | `revenue.html` | the ledger, goal progress, the last weekly report, the playbook |
 | `brain.html` | SOUL, USER, GOALS, RULES, MEMORY, skills — the files it reads every run |
 | `products.html` | product cards from `revenue/products/` |
-| `chat.html` | talk to the agent in the page via GitHub Discussions (giscus) — no token. Needs Discussions enabled and the giscus app installed once |
+| `chat.html` | talk to the agent in the page via GitHub Discussions (giscus) — free, no keys. Needs Discussions enabled and the giscus app installed once |
 | `control.html` | run `/income`, `/goal`, `/rule`, `/remember`, `/skill`, `/topic`, and jump to the files it reads and the workflows |
 
 ## Talk to it (Issues = the chat)

@@ -774,125 +774,6 @@ def build_control(repo_url):
     return page("Control", CONTROL_BODY.replace("__REPO__", repo_url), "control.html", repo_url)
 
 
-CHAT_BODY = r"""
-<p class="eyebrow">Talk to it here</p>
-<h1>Chat</h1>
-<p class="lede">Type, send, read the reply on this page. The page writes to your repo's Issues with a token that lives only in this browser.</p>
-
-<div id="connect" class="card" style="display:none">
-<h3>Connect this browser once</h3>
-<p>GitHub Pages is static, so the page needs a key of yours to post for you. Make a fine-grained token: open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a>, pick <b>Only select repositories</b> → <b>__SLUG__</b>, set <b>Permissions → Issues → Read and write</b>, Generate, paste it here. It stays in this browser's localStorage — never in the repo.</p>
-<input id="tok" type="password" placeholder="github_pat_..." autocomplete="off">
-<button class="btn" onclick="saveToken()">Save token</button>
-</div>
-
-<div id="composer">
-<textarea id="msg" rows="3" placeholder="Ask anything, or /income 499 gumroad"></textarea>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-<button class="btn" style="margin:0" onclick="send()">Send</button>
-<span id="state" class="muted"></span>
-</div>
-</div>
-
-<h2>Thread</h2>
-<div id="thread" class="thread"></div>
-<p class="muted"><a href="#" onclick="forget();return false">Forget the token</a> · <a href="control.html">Control page</a> · <a href="__REPO__/issues">issues on GitHub</a></p>
-
-<script>
-const API = "https://api.github.com/repos/__SLUG__";
-const KEY = "octoclaw_token";
-const LOGKEY = "octoclaw_chat";
-let history = [];
-
-function el(id) { return document.getElementById(id); }
-function getToken() { return localStorage.getItem(KEY) || ""; }
-function hdr() { return {"Authorization": "Bearer " + getToken(), "Accept": "application/vnd.github+json", "Content-Type": "application/json"}; }
-function save() { try { localStorage.setItem(LOGKEY, JSON.stringify(history.slice(-20))); } catch (e) {} }
-function load() { try { history = JSON.parse(localStorage.getItem(LOGKEY) || "[]"); } catch (e) { history = []; } }
-
-function md(s) {
-  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/^### (.*)$/gm, "<h3>$1</h3>")
-    .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-    .replace(/\n/g, "<br>");
-}
-
-function render() {
-  var t = el("thread");
-  if (!history.length) { t.innerHTML = '<p class="muted">Nothing yet. Ask something above.</p>'; return; }
-  t.innerHTML = history.map(function (turn) {
-    var bot = turn.a
-      ? '<div class="turn bot"><div class="who">OctoClaw' + (turn.n ? ' · issue #' + turn.n : '') + '</div><p>' + md(turn.a) + '</p></div>'
-      : '<div class="turn bot"><div class="who">OctoClaw</div><p class="muted">' + (turn.n ? 'issue #' + turn.n + ' — waiting for the reply…' : 'sending…') + '</p></div>';
-    return '<div class="turn you"><div class="who">You</div><p>' + md(turn.q) + '</p></div>' + bot;
-  }).join("");
-}
-
-function refresh() {
-  var has = !!getToken();
-  el("connect").style.display = has ? "none" : "block";
-  el("state").textContent = has ? "" : "Not connected yet — add a token above.";
-}
-
-function saveToken() {
-  var t = (el("tok").value || "").trim();
-  if (!t) return;
-  localStorage.setItem(KEY, t);
-  el("tok").value = "";
-  refresh();
-  el("state").textContent = "Connected.";
-}
-
-function forget() { localStorage.removeItem(KEY); refresh(); }
-
-async function send() {
-  var box = el("msg");
-  var text = (box.value || "").trim();
-  if (!text) return;
-  if (!getToken()) { el("state").textContent = "Connect this browser first — see the box above."; return; }
-  box.value = "";
-  var turn = {q: text, a: null, n: null};
-  history.push(turn); save(); render();
-  el("state").textContent = "Sending…";
-  try {
-    var r = await fetch(API + "/issues", {method: "POST", headers: hdr(), body: JSON.stringify({title: text.split("\n")[0].slice(0, 80), body: text, labels: ["task"]})});
-    if (!r.ok) throw new Error("GitHub " + r.status + (r.status === 403 ? " — the token needs Issues: read and write" : ""));
-    var issue = await r.json();
-    turn.n = issue.number; save(); render();
-    el("state").textContent = "Sent as issue #" + issue.number + " — waiting for the reply…";
-    for (var i = 0; i < 30; i++) {
-      await new Promise(function (res) { setTimeout(res, 4000); });
-      var c = await fetch(API + "/issues/" + issue.number + "/comments", {headers: hdr()});
-      if (!c.ok) continue;
-      var list = await c.json();
-      if (list.length) {
-        turn.a = list[list.length - 1].body; save(); render();
-        el("state").textContent = "Replied — issue #" + issue.number;
-        return;
-      }
-    }
-    el("state").textContent = "Still waiting — the run may be queued. It is open as issue #" + issue.number + ".";
-  } catch (e) {
-    el("state").textContent = String(e.message || e);
-  }
-}
-
-load(); render(); refresh();
-(function () {
-  var q = new URLSearchParams(location.search).get("q");
-  if (q) { el("msg").value = q; if (getToken()) send(); else el("state").textContent = "Connect this browser, then press Send."; }
-})();
-</script>
-"""
-
-
-def build_chat(repo_url, slug):
-    body = CHAT_BODY.replace("__SLUG__", slug).replace("__REPO__", repo_url)
-    return page("Chat", body, "chat.html", repo_url)
-
-
 def giscus_ids():
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -922,7 +803,7 @@ def giscus_block(ids):
         return """<div class="card"><h3>Two switches and this box goes live</h3>
 <p>1. Settings → General → Features → tick <b>Discussions</b>.<br>
 2. Install the giscus app: <a href="https://github.com/apps/giscus">github.com/apps/giscus</a> → Configure → add this repo.</p>
-<p class="muted">No token is involved: giscus signs you in with GitHub. The next publish run picks the discussion category up on its own and the comment box appears right here.</p></div>"""
+<p class="muted">Free and no keys: giscus signs you in with GitHub. The next publish run picks the discussion category up on its own and the comment box appears right here.</p></div>"""
     return f"""<div class="giscus"></div>
 <script src="https://giscus.app/client.js"
         data-repo="{esc(ids['repo'])}"
@@ -946,7 +827,7 @@ def giscus_block(ids):
 CHAT_BODY = """
 <p class="eyebrow">Talk to it here</p>
 <h1>Chat</h1>
-<p class="lede">Type below and press Comment. GitHub signs you in — no token, nothing stored in this browser. The agent answers in the same thread, usually within a minute, and every exchange is copied to the dashboard under Last conversations.</p>
+<p class="lede">Type below and press Comment. GitHub signs you in — nothing to paste, nothing stored. The agent answers in the same thread, usually within a minute, and every exchange is copied to the dashboard under Last conversations.</p>
 __GISCUS__
 <p class="muted">Commands work here too: <code>/income 499 gumroad</code>, <code>/rule ...</code>, <code>/remember ...</code>, <code>/goal 20000</code>, <code>/skill name: how</code>, <code>/topic ...</code></p>
 """
