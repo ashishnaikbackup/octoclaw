@@ -18,3 +18,5 @@ One line per task run. The weekly self-improvement task reads this file.
 - 2026-12-29 11:16 IST — content: drafted 'The 30-minute weekly review that keeps a one-person business alive' -> content/drafts/2026-12-29-the-30-minute-weekly-review-that-keeps-a-one-person-business.md
 - 2026-12-29 11:16 IST — leads: posted 8 leads
 - 2026-12-30 15:11 IST — brief: sent (6 open loops, month INR 0)
+- 2026-12-30 15:12 IST — content: drafted 'How I priced my first digital product (and what I got wrong)' -> content/drafts/2026-12-30-how-i-priced-my-first-digital-product-and-what-i-got-wrong.md
+- 2026-12-30 15:12 IST — leads: posted 8 leads
