@@ -6,4 +6,4 @@ Topics the agent turns into drafts, one per working day. Add a line starting wit
 - [x] Five free APIs that actually pay in 2026
 - [x] The 30-minute weekly review that keeps a one-person business alive
 - [x] How I priced my first digital product (and what I got wrong)
-- [ ] what I learned building OctoClaw
+- [x] what I learned building OctoClaw
