@@ -9,3 +9,4 @@ Append-only. One line per thing worth remembering. The agent reads the last 60 l
 - 2026-12-29 — day 4 (streak 2): chat, brief, content, leads
 - 2026-12-30 — day 5 (streak 3): brief, content, leads
 - 2026-12-31 — day 6 (streak 4): brief, content, leads
+- 2027-01-01 — day 7 (streak 5): brief, content, leads

@@ -30,5 +30,13 @@
     "drafts": 5,
     "revenue_month": 0,
     "revenue_total": 0
+  },
+  {
+    "date": "2027-01-01",
+    "runs": 7,
+    "streak": 5,
+    "drafts": 6,
+    "revenue_month": 0,
+    "revenue_total": 0
   }
 ]
